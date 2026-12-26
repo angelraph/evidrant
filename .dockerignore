@@ -1,0 +1,9 @@
+**
+!web
+web/node_modules
+web/dist
+!evidrant
+**/__pycache__
+!recordings
+!pyproject.toml
+!uv.lock

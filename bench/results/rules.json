@@ -1,0 +1,1720 @@
+{
+ "recorded_at": "2026-12-26T17:58:08+00:00",
+ "agents": "fixed rules, no AI",
+ "data": "made-up, seeds 100 to 119",
+ "summary": {
+  "remainder": {
+   "totals_exact": true,
+   "planted_found": "99 of 100",
+   "amount_error": 0.0409,
+   "false_causes_when_planted": 5,
+   "false_causes_when_nothing_happened": 15,
+   "false_called_proven": 0,
+   "datasets": 40,
+   "agent_turns": 297,
+   "usd": 0.0
+  },
+  "round_robin": {
+   "totals_exact": true,
+   "planted_found": "97 of 100",
+   "amount_error": 0.0678,
+   "false_causes_when_planted": 10,
+   "false_causes_when_nothing_happened": 20,
+   "false_called_proven": 1,
+   "datasets": 40,
+   "agent_turns": 384,
+   "usd": 0.0
+  }
+ },
+ "runs": [
+  {
+   "seed": 100,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 17796,
+    "driver:rain_mm": 33506,
+    "missing_days": 23937,
+    "price:channel=Web": 29713,
+    "volume:channel=Partner": 69470
+   },
+   "true_size_cents": 9705080,
+   "change_cents": -7992050,
+   "unexplained_cents": -434571
+  },
+  {
+   "seed": 100,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 17796,
+    "driver:rain_mm": 33506,
+    "missing_days": 23937,
+    "price:channel=Web": 29713,
+    "volume:channel=Partner": 69470
+   },
+   "true_size_cents": 9705080,
+   "change_cents": -7992050,
+   "unexplained_cents": -434571
+  },
+  {
+   "seed": 100,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 5,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -2258614,
+   "unexplained_cents": -244929
+  },
+  {
+   "seed": 100,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -2258614,
+   "unexplained_cents": -306680
+  },
+  {
+   "seed": 101,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 91031,
+    "driver:rain_mm": 43868,
+    "missing_days": 25831,
+    "price:channel=Web": 10227,
+    "volume:channel=Partner": 60953
+   },
+   "true_size_cents": 6673562,
+   "change_cents": -4026629,
+   "unexplained_cents": 336141
+  },
+  {
+   "seed": 101,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 91031,
+    "driver:rain_mm": 43868,
+    "missing_days": 25831,
+    "price:channel=Web": 10227,
+    "volume:channel=Partner": 60953
+   },
+   "true_size_cents": 6673562,
+   "change_cents": -4026629,
+   "unexplained_cents": 336141
+  },
+  {
+   "seed": 101,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=South (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 293656,
+   "unexplained_cents": 9550
+  },
+  {
+   "seed": 101,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=South (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 293656,
+   "unexplained_cents": 9550
+  },
+  {
+   "seed": 102,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=North (located)"
+   ],
+   "error_cents": {
+    "calendar": 106444,
+    "driver:rain_mm": 102739,
+    "missing_days": 15610,
+    "price:channel=Web": 15424,
+    "volume:channel=Partner": 183703
+   },
+   "true_size_cents": 6721383,
+   "change_cents": -3669315,
+   "unexplained_cents": 31326
+  },
+  {
+   "seed": 102,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=North (located)"
+   ],
+   "error_cents": {
+    "calendar": 106444,
+    "driver:rain_mm": 102739,
+    "missing_days": 15610,
+    "price:channel=Web": 15424,
+    "volume:channel=Partner": 183703
+   },
+   "true_size_cents": 6721383,
+   "change_cents": -3669315,
+   "unexplained_cents": 31326
+  },
+  {
+   "seed": 102,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 11,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Web (located)",
+    "volume:region=South (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 162801,
+   "unexplained_cents": 341016
+  },
+  {
+   "seed": 102,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Web (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 162801,
+   "unexplained_cents": 798844
+  },
+  {
+   "seed": 103,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=South (located)"
+   ],
+   "error_cents": {
+    "calendar": 6299,
+    "driver:rain_mm": 19369,
+    "missing_days": 277842,
+    "price:channel=Web": 46481,
+    "volume:channel=Partner": 25612
+   },
+   "true_size_cents": 7284423,
+   "change_cents": -4694765,
+   "unexplained_cents": 299790
+  },
+  {
+   "seed": 103,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=South (located)"
+   ],
+   "error_cents": {
+    "calendar": 6299,
+    "driver:rain_mm": 19369,
+    "missing_days": 277842,
+    "price:channel=Web": 46481,
+    "volume:channel=Partner": 25612
+   },
+   "true_size_cents": 7284423,
+   "change_cents": -4694765,
+   "unexplained_cents": 299790
+  },
+  {
+   "seed": 103,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -796493,
+   "unexplained_cents": 129375
+  },
+  {
+   "seed": 103,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=West (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -796493,
+   "unexplained_cents": 95717
+  },
+  {
+   "seed": 104,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 255143,
+    "driver:rain_mm": 444988,
+    "missing_days": 17481,
+    "price:channel=Web": 21739,
+    "volume:channel=Partner": 65944
+   },
+   "true_size_cents": 5360134,
+   "change_cents": -2417928,
+   "unexplained_cents": 522089
+  },
+  {
+   "seed": 104,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "price:channel=Partner (located)"
+   ],
+   "error_cents": {
+    "calendar": 254843,
+    "driver:rain_mm": 444988,
+    "missing_days": 17058,
+    "price:channel=Web": 21739,
+    "volume:channel=Partner": 58441
+   },
+   "true_size_cents": 5360134,
+   "change_cents": -2417928,
+   "unexplained_cents": 543747
+  },
+  {
+   "seed": 104,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 5,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 899166,
+   "unexplained_cents": -245867
+  },
+  {
+   "seed": 104,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 899166,
+   "unexplained_cents": -245867
+  },
+  {
+   "seed": 105,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:channel=Store (located)"
+   ],
+   "error_cents": {
+    "calendar": 39128,
+    "driver:rain_mm": 13674,
+    "missing_days": 39376,
+    "price:channel=Web": 11016,
+    "volume:channel=Partner": 44422
+   },
+   "true_size_cents": 9035732,
+   "change_cents": -7712763,
+   "unexplained_cents": 29950
+  },
+  {
+   "seed": 105,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:channel=Store (located)"
+   ],
+   "error_cents": {
+    "calendar": 39128,
+    "driver:rain_mm": 13674,
+    "missing_days": 39376,
+    "price:channel=Web": 11016,
+    "volume:channel=Partner": 44422
+   },
+   "true_size_cents": 9035732,
+   "change_cents": -7712763,
+   "unexplained_cents": 29950
+  },
+  {
+   "seed": 105,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -258968,
+   "unexplained_cents": 303904
+  },
+  {
+   "seed": 105,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -258968,
+   "unexplained_cents": 303904
+  },
+  {
+   "seed": 106,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 117780,
+    "driver:rain_mm": 56,
+    "missing_days": 80842,
+    "price:channel=Web": 28969,
+    "volume:channel=Partner": 112433
+   },
+   "true_size_cents": 5120196,
+   "change_cents": -3385674,
+   "unexplained_cents": -201446
+  },
+  {
+   "seed": 106,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 117780,
+    "driver:rain_mm": 56,
+    "missing_days": 80842,
+    "price:channel=Web": 28969,
+    "volume:channel=Partner": 112433
+   },
+   "true_size_cents": 5120196,
+   "change_cents": -3385674,
+   "unexplained_cents": -201446
+  },
+  {
+   "seed": 106,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)",
+    "volume:region=South (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1695339,
+   "unexplained_cents": -368457
+  },
+  {
+   "seed": 106,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)",
+    "price:channel=Web (located)",
+    "volume:region=South (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1695339,
+   "unexplained_cents": -310356
+  },
+  {
+   "seed": 107,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 32927,
+    "driver:rain_mm": 84330,
+    "missing_days": 55938,
+    "price:channel=Web": 26528,
+    "volume:channel=Partner": 48351
+   },
+   "true_size_cents": 8558366,
+   "change_cents": -4771339,
+   "unexplained_cents": 1381810
+  },
+  {
+   "seed": 107,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 32927,
+    "driver:rain_mm": 84330,
+    "missing_days": 55938,
+    "price:channel=Web": 26528,
+    "volume:channel=Partner": 48351
+   },
+   "true_size_cents": 8558366,
+   "change_cents": -4771339,
+   "unexplained_cents": 1381810
+  },
+  {
+   "seed": 107,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "volume:region=East (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 256195,
+   "unexplained_cents": 171732
+  },
+  {
+   "seed": 107,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=North (located)",
+    "volume:region=East (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 256195,
+   "unexplained_cents": 127560
+  },
+  {
+   "seed": 108,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 161568,
+    "driver:rain_mm": 11359,
+    "missing_days": 22384,
+    "price:channel=Web": 1742,
+    "volume:channel=Partner": 4023
+   },
+   "true_size_cents": 8357819,
+   "change_cents": -6574261,
+   "unexplained_cents": -588508
+  },
+  {
+   "seed": 108,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "event (located)"
+   ],
+   "error_cents": {
+    "calendar": 122998,
+    "driver:rain_mm": 568616,
+    "missing_days": 31128,
+    "price:channel=Web": 5191,
+    "volume:channel=Partner": 28746
+   },
+   "true_size_cents": 8357819,
+   "change_cents": -6574261,
+   "unexplained_cents": -776025
+  },
+  {
+   "seed": 108,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -251866,
+   "unexplained_cents": 333759
+  },
+  {
+   "seed": 108,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -251866,
+   "unexplained_cents": 333759
+  },
+  {
+   "seed": 109,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 55944,
+    "driver:rain_mm": 16994,
+    "missing_days": 126423,
+    "price:channel=Web": 10543,
+    "volume:channel=Partner": 51177
+   },
+   "true_size_cents": 7164297,
+   "change_cents": -4913581,
+   "unexplained_cents": 32530
+  },
+  {
+   "seed": 109,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "price:channel=Partner (located)"
+   ],
+   "error_cents": {
+    "calendar": 56349,
+    "driver:rain_mm": 18932,
+    "missing_days": 125351,
+    "price:channel=Web": 10543,
+    "volume:channel=Partner": 67281
+   },
+   "true_size_cents": 7164297,
+   "change_cents": -4913581,
+   "unexplained_cents": 80666
+  },
+  {
+   "seed": 109,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 3239,
+   "unexplained_cents": -89066
+  },
+  {
+   "seed": 109,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 3239,
+   "unexplained_cents": -89066
+  },
+  {
+   "seed": 110,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 57458,
+    "driver:rain_mm": 82280,
+    "missing_days": 22604,
+    "price:channel=Web": 76759,
+    "volume:channel=Partner": 50500
+   },
+   "true_size_cents": 7340626,
+   "change_cents": -5666129,
+   "unexplained_cents": -564163
+  },
+  {
+   "seed": 110,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 57458,
+    "driver:rain_mm": 82280,
+    "missing_days": 22604,
+    "price:channel=Web": 76759,
+    "volume:channel=Partner": 50500
+   },
+   "true_size_cents": 7340626,
+   "change_cents": -5666129,
+   "unexplained_cents": -564163
+  },
+  {
+   "seed": 110,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1553015,
+   "unexplained_cents": -870131
+  },
+  {
+   "seed": 110,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1553015,
+   "unexplained_cents": -870131
+  },
+  {
+   "seed": 111,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 10203,
+    "driver:rain_mm": 121692,
+    "missing_days": 23237,
+    "price:channel=Web": 83808,
+    "volume:channel=Partner": 21875
+   },
+   "true_size_cents": 7648759,
+   "change_cents": -5748237,
+   "unexplained_cents": -560709
+  },
+  {
+   "seed": 111,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 10203,
+    "driver:rain_mm": 121692,
+    "missing_days": 23237,
+    "price:channel=Web": 83808,
+    "volume:channel=Partner": 21875
+   },
+   "true_size_cents": 7648759,
+   "change_cents": -5748237,
+   "unexplained_cents": -560709
+  },
+  {
+   "seed": 111,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 1097721,
+   "unexplained_cents": 205486
+  },
+  {
+   "seed": 111,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 1097721,
+   "unexplained_cents": 205486
+  },
+  {
+   "seed": 112,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 64357,
+    "driver:rain_mm": 37193,
+    "missing_days": 98058,
+    "price:channel=Web": 137630,
+    "volume:channel=Partner": 149953
+   },
+   "true_size_cents": 7565054,
+   "change_cents": -4429164,
+   "unexplained_cents": 781957
+  },
+  {
+   "seed": 112,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 78737,
+    "driver:rain_mm": 24561,
+    "missing_days": 74772,
+    "price:channel=Web": 137630,
+    "volume:channel=Partner": 1917494
+   },
+   "true_size_cents": 7565054,
+   "change_cents": -4429164,
+   "unexplained_cents": -886164
+  },
+  {
+   "seed": 112,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=North (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1327411,
+   "unexplained_cents": -474798
+  },
+  {
+   "seed": 112,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Partner (located)",
+    "price:region=North (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -1327411,
+   "unexplained_cents": -496311
+  },
+  {
+   "seed": 113,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 29659,
+    "driver:rain_mm": 20621,
+    "missing_days": 74614,
+    "price:channel=Web": 20369,
+    "volume:channel=Partner": 87523
+   },
+   "true_size_cents": 6378451,
+   "change_cents": -4071408,
+   "unexplained_cents": -48441
+  },
+  {
+   "seed": 113,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 29659,
+    "driver:rain_mm": 20621,
+    "missing_days": 74614,
+    "price:channel=Web": 20369,
+    "volume:channel=Partner": 87523
+   },
+   "true_size_cents": 6378451,
+   "change_cents": -4071408,
+   "unexplained_cents": -48441
+  },
+  {
+   "seed": 113,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -664030,
+   "unexplained_cents": -120349
+  },
+  {
+   "seed": 113,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -664030,
+   "unexplained_cents": -120349
+  },
+  {
+   "seed": 114,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 91352,
+    "driver:rain_mm": 90815,
+    "missing_days": 45605,
+    "price:channel=Web": 42907,
+    "volume:channel=Partner": 63260
+   },
+   "true_size_cents": 8446392,
+   "change_cents": -5897289,
+   "unexplained_cents": 175892
+  },
+  {
+   "seed": 114,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 91352,
+    "driver:rain_mm": 90815,
+    "missing_days": 45605,
+    "price:channel=Web": 42907,
+    "volume:channel=Partner": 63260
+   },
+   "true_size_cents": 8446392,
+   "change_cents": -5897289,
+   "unexplained_cents": 175892
+  },
+  {
+   "seed": 114,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 92799,
+   "unexplained_cents": 146562
+  },
+  {
+   "seed": 114,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:channel=Store (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 92799,
+   "unexplained_cents": 146562
+  },
+  {
+   "seed": 115,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:channel=Web (located)"
+   ],
+   "error_cents": {
+    "calendar": 45265,
+    "driver:rain_mm": 84273,
+    "missing_days": 33620,
+    "price:channel=Web": 15107,
+    "volume:channel=Partner": 135288
+   },
+   "true_size_cents": 8766875,
+   "change_cents": -5608479,
+   "unexplained_cents": 42934
+  },
+  {
+   "seed": 115,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:channel=Web (located)"
+   ],
+   "error_cents": {
+    "calendar": 45265,
+    "driver:rain_mm": 84273,
+    "missing_days": 33620,
+    "price:channel=Web": 15107,
+    "volume:channel=Partner": 135288
+   },
+   "true_size_cents": 8766875,
+   "change_cents": -5608479,
+   "unexplained_cents": 42934
+  },
+  {
+   "seed": 115,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=West (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -731421,
+   "unexplained_cents": 86702
+  },
+  {
+   "seed": 115,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=West (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -731421,
+   "unexplained_cents": 86702
+  },
+  {
+   "seed": 116,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 6,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 141535,
+    "driver:rain_mm": 22090,
+    "missing_days": 54291,
+    "price:channel=Web": 58758,
+    "volume:channel=Partner": 185444
+   },
+   "true_size_cents": 9188048,
+   "change_cents": -6859586,
+   "unexplained_cents": 111562
+  },
+  {
+   "seed": 116,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 141535,
+    "driver:rain_mm": 22090,
+    "missing_days": 54291,
+    "price:channel=Web": 58758,
+    "volume:channel=Partner": 185444
+   },
+   "true_size_cents": 9188048,
+   "change_cents": -6859586,
+   "unexplained_cents": 111562
+  },
+  {
+   "seed": 116,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=North (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -756265,
+   "unexplained_cents": -300398
+  },
+  {
+   "seed": 116,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=North (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -756265,
+   "unexplained_cents": -300398
+  },
+  {
+   "seed": 117,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 7282,
+    "driver:rain_mm": 35035,
+    "missing_days": 39599,
+    "price:channel=Web": 30552,
+    "volume:channel=Partner": 45643
+   },
+   "true_size_cents": 8462332,
+   "change_cents": -5619980,
+   "unexplained_cents": 554193
+  },
+  {
+   "seed": 117,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 7282,
+    "driver:rain_mm": 35035,
+    "missing_days": 39599,
+    "price:channel=Web": 30552,
+    "volume:channel=Partner": 45643
+   },
+   "true_size_cents": 8462332,
+   "change_cents": -5619980,
+   "unexplained_cents": 554193
+  },
+  {
+   "seed": 117,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 5,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -2174460,
+   "unexplained_cents": 92834
+  },
+  {
+   "seed": 117,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -2174460,
+   "unexplained_cents": 92834
+  },
+  {
+   "seed": 118,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=South (located)"
+   ],
+   "error_cents": {
+    "calendar": 7191,
+    "driver:rain_mm": 73943,
+    "missing_days": 36919,
+    "price:channel=Web": 34098,
+    "volume:channel=Partner": 34568
+   },
+   "true_size_cents": 6903177,
+   "change_cents": -3867419,
+   "unexplained_cents": 1142574
+  },
+  {
+   "seed": 118,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 10,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [
+    "volume:region=South (located)"
+   ],
+   "error_cents": {
+    "calendar": 7191,
+    "driver:rain_mm": 73943,
+    "missing_days": 36919,
+    "price:channel=Web": 34098,
+    "volume:channel=Partner": 34568
+   },
+   "true_size_cents": 6903177,
+   "change_cents": -3867419,
+   "unexplained_cents": 1142574
+  },
+  {
+   "seed": 118,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=East (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 1483125,
+   "unexplained_cents": 873403
+  },
+  {
+   "seed": 118,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 9,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=East (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": 1483125,
+   "unexplained_cents": 873403
+  },
+  {
+   "seed": 119,
+   "scenario": "planted",
+   "scheduler": "remainder",
+   "rounds": 7,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web",
+    "volume:channel=Partner"
+   ],
+   "false": [],
+   "error_cents": {
+    "calendar": 33525,
+    "driver:rain_mm": 182644,
+    "missing_days": 37893,
+    "price:channel=Web": 38275,
+    "volume:channel=Partner": 61664
+   },
+   "true_size_cents": 9128230,
+   "change_cents": -6229880,
+   "unexplained_cents": 432055
+  },
+  {
+   "seed": 119,
+   "scenario": "planted",
+   "scheduler": "round_robin",
+   "rounds": 8,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [
+    "calendar",
+    "driver:rain_mm",
+    "missing_days",
+    "price:channel=Web"
+   ],
+   "false": [
+    "price:region=North (supported)",
+    "volume:region=North (located)"
+   ],
+   "error_cents": {
+    "calendar": 22062,
+    "driver:rain_mm": 133635,
+    "missing_days": 51866,
+    "price:channel=Web": 21899,
+    "volume:channel=Partner": 1951855
+   },
+   "true_size_cents": 9128230,
+   "change_cents": -6229880,
+   "unexplained_cents": -434761
+  },
+  {
+   "seed": 119,
+   "scenario": "nothing",
+   "scheduler": "remainder",
+   "rounds": 5,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -4064629,
+   "unexplained_cents": -782292
+  },
+  {
+   "seed": 119,
+   "scenario": "nothing",
+   "scheduler": "round_robin",
+   "rounds": 12,
+   "usd": 0.0,
+   "adds_up": true,
+   "found": [],
+   "false": [
+    "price:region=East (located)"
+   ],
+   "error_cents": {},
+   "true_size_cents": 0,
+   "change_cents": -4064629,
+   "unexplained_cents": -830633
+  }
+ ]
+}

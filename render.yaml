@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: evidrant
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/status
+    envVars:
+      - key: ANTHROPIC_API_KEY   # Enter this in the Render dashboard. Never commit it.
+        sync: false
+      - key: EVIDRANT_SALT
+        generateValue: true
+      - key: EVIDRANT_TRUST_PROXY
+        value: "1"
+      - key: EVIDRANT_DAY_USD
+        value: "10"
+      - key: EVIDRANT_RUN_USD
+        value: "0.60"

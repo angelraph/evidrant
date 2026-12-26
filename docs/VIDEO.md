@@ -1,0 +1,13 @@
+# Video script, about 3 minutes
+
+Record the live site. Read amounts from the screen, because they must match what viewers see.
+
+1. **0:00 Problem.** "Sales fell. Your team has five explanations, and together they add up to more than the drop. Evidrant finds the real split, and admits what it cannot explain."
+2. **0:20 Start.** Open the live link and press *Try the example*. Say that the data is made up, so the right answer is known.
+3. **0:35 Agents.** Point at "Still unexplained". "This number is in charge. It picks who works next." Open one *Details* to show the scores. Pause where the Skeptic turns an idea down.
+4. **1:20 Result.** Read the headline. Show that the chart ends at the total. Compare one "backed by evidence" card with one "we found where, not why".
+5. **1:50 Decide.** Reject a cause and show the amounts recalculate. Download the report.
+6. **2:10 Own data.** Upload the sample CSV and show the suggested columns and dates.
+7. **2:30 Engineering.** Show the diagram. "AI proposes. Code measures. Every step is saved, so a crash does not lose the work."
+8. **2:45 Results.** Show the README table, including the wrong causes it still accepts.
+9. **3:00 Close.** "Evidrant. Every dollar accounted for, including the part nobody can explain."

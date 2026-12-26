@@ -1,0 +1,56 @@
+# Architecture
+
+## One investigation
+
+1. **Compare.** Rows become daily totals per category. For each weekday and category, revenue is exactly `days x sales per day x average price`.
+2. **Measure the gap.** The ledger splits what is unexplained into days, activity, price, and groups that exist in only one period.
+3. **Schedule.** Each agent scores the gap it could close. The highest score goes next. Agents that just found nothing wait until the ledger changes.
+4. **Investigate.** The agent uses its own read-only tools, then submits up to two claims.
+5. **Challenge.** Code checks each claim. The Skeptic model then sees the claim and the results, never the reason. It can soften a title or lower a grade. It cannot raise a grade or change an amount.
+6. **Settle.** Accepted causes are measured together, and the loop returns to step 2.
+7. **Stop** when under 5% is left, no lead is worth following, six causes are held, or a limit is reached.
+
+## Parts
+
+| File | Job | Uses AI |
+|---|---|---|
+| `evidrant/dataset.py` | Daily data and the comparison | No |
+| `evidrant/claims.py` | The only things an agent may assert | No |
+| `evidrant/ledger.py` | Exact amounts and the remainder | No |
+| `evidrant/scheduler.py` | Who works next, when to stop | No |
+| `evidrant/skeptic.py` | Evidence checks | No |
+| `evidrant/agents/claude.py` | Price, Demand, Mix, Data Quality agents and the Skeptic's second opinion | Yes |
+| `evidrant/agents/rules.py` | The same jobs by fixed rules. Calendar facts always use this | No |
+| `evidrant/engine.py`, `events.py` | The loop and its append-only log | No |
+| `evidrant/intake.py`, `api.py` | CSV reading, web API, limits | No |
+
+## Evidence checks
+
+- **Outside factors** must predict days they were not trained on, keep the same direction in six splits, and beat the same factor with its dates shifted. The second period is never used for learning.
+- **Price and activity moves** are compared with back-to-back stretches of the same length elsewhere in the history. Ordinary moves are rejected.
+- **Unusual days** are judged after allowing for known outside factors.
+- A claim must shrink its own gap, not only the net total, which can cancel by luck.
+
+## When things go wrong
+
+| Problem | What happens |
+|---|---|
+| Rate limit, timeout, network fault, server error | The SDK retries. Then fixed rules take that step, and the log says so |
+| Model declines | Anthropic's server-side fallback model is tried, then fixed rules |
+| Answer does not match the form | Sent once more, then fixed rules |
+| Tool misuse or an invalid claim | The agent gets the error and can correct itself, up to five turns |
+| Skeptic model unavailable | Code checks still decide. The missing second opinion is recorded |
+| Server restart | The run continues from its last saved step. A step in progress is repeated |
+| Spending limit reached | New runs use fixed rules, and the app says so |
+
+## Security and privacy
+
+- Text from files is passed to the model as data. Even if it misleads an agent, the agent can only submit a typed claim, which code then checks.
+- Anthropic receives category names, averages and dates, never rows. Claude Opus 5.6 requires 30-day retention, and the upload page says this.
+- The original file is deleted when the investigation starts, or within about an hour. Everything else goes after 24 hours or on request.
+- Links to investigations are unguessable, but anyone with a link can open it.
+- Visitor addresses are stored only as salted hashes.
+
+## Scaling
+
+The app runs as one process with three workers and SQLite. To grow, move the event log to Postgres and the workers to a queue. The engine reads only the log, so its logic would not change.

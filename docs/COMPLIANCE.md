@@ -1,0 +1,17 @@
+# Rules checklist
+
+Checked against the hackathon page. Deadline: 31 December 2026, 4:15pm GMT+1. Read the rules and updates again before submitting.
+
+| Rule | Status |
+|---|---|
+| Students, legal age, allowed country, not a company | Confirmed by the team |
+| 1 to 4 people, one entry each, all listed on Devpost | **To do** |
+| Core work made during the hackathon | Done. New code from 26 December 2026 |
+| Outside work credited in the repo | Done: `CREDITS.md` |
+| Outside work credited on Devpost | **To do**: text is in `docs/DEVPOST.md` |
+| No invented metrics or results | Done: figures come from `bench/results/rules.json` |
+| Working agents, not a mockup | Built. **To do**: one real AI run |
+| Public live link, opened in a private window | **To do** |
+| Public repo with README | README done. **To do**: publish |
+| Video, 2 to 4 minutes, YouTube or Vimeo | **To do**: script is in `docs/VIDEO.md` |
+| Architecture and setup summary | Done: `docs/ARCHITECTURE.md`, `README.md` |
