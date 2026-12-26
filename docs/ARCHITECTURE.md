@@ -19,7 +19,7 @@
 | `evidrant/ledger.py` | Exact amounts and the remainder | No |
 | `evidrant/scheduler.py` | Who works next, when to stop | No |
 | `evidrant/skeptic.py` | Evidence checks | No |
-| `evidrant/agents/claude.py` | Price, Demand, Mix, Data Quality agents and the Skeptic's second opinion | Yes |
+| `evidrant/agents/model.py` | Price, Demand, Mix, Data Quality agents and the Skeptic's second opinion | Yes |
 | `evidrant/agents/rules.py` | The same jobs by fixed rules. Calendar facts always use this | No |
 | `evidrant/engine.py`, `events.py` | The loop and its append-only log | No |
 | `evidrant/intake.py`, `api.py` | CSV reading, web API, limits | No |
@@ -36,8 +36,8 @@
 | Problem | What happens |
 |---|---|
 | Rate limit, timeout, network fault, server error | The SDK retries. Then fixed rules take that step, and the log says so |
-| Model declines | Anthropic's server-side fallback model is tried, then fixed rules |
-| Answer does not match the form | Sent once more, then fixed rules |
+| Model declines, or the account has no credit | Fixed rules take that step |
+| Answer is cut off | Nothing in it is used. Fixed rules take that step |
 | Tool misuse or an invalid claim | The agent gets the error and can correct itself, up to five turns |
 | Skeptic model unavailable | Code checks still decide. The missing second opinion is recorded |
 | Server restart | The run continues from its last saved step. A step in progress is repeated |
@@ -46,7 +46,7 @@
 ## Security and privacy
 
 - Text from files is passed to the model as data. Even if it misleads an agent, the agent can only submit a typed claim, which code then checks.
-- Anthropic receives category names, averages and dates, never rows. Claude Opus 5.6 requires 30-day retention, and the upload page says this.
+- OpenAI receives category names, averages and dates, never rows. We ask it not to store responses, but it may keep logs for up to 30 days to check for misuse. The upload page says this.
 - The original file is deleted when the investigation starts, or within about an hour. Everything else goes after 24 hours or on request.
 - Links to investigations are unguessable, but anyone with a link can open it.
 - Visitor addresses are stored only as salted hashes.

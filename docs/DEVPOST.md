@@ -10,7 +10,7 @@ When sales change, several causes overlap. Teams double-count some and miss othe
 Pick two periods, or upload a CSV. Specialist agents look for causes, a Skeptic tests each one, and a ledger measures them. Causes plus the unexplained part always equal the total change, to the cent. You keep or reject each cause and download a report.
 
 ## How we built it
-Python, FastAPI, DuckDB, SQLite, React and Claude Opus 5.6. We wrote our own agent loop, because the unexplained remainder decides who works next and when to stop. Agents submit typed claims, never amounts.
+Python, FastAPI, DuckDB, SQLite, React and OpenAI's GPT-6.2 Sol. We wrote our own agent loop, because the unexplained remainder decides who works next and when to stop. Agents submit typed claims, never amounts.
 
 ## Challenges
 Our first checks were too easy. In an ordinary month, the system "found" unusual days and a tiny price dip. We made the Skeptic stricter, then measured it on datasets we had not used for tuning.

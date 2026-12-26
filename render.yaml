@@ -5,7 +5,7 @@ services:
     plan: free
     healthCheckPath: /api/status
     envVars:
-      - key: ANTHROPIC_API_KEY   # Enter this in the Render dashboard. Never commit it.
+      - key: OPENAI_API_KEY   # Enter this in the Render dashboard. Never commit it.
         sync: false
       - key: EVIDRANT_SALT
         generateValue: true

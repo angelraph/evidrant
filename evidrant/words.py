@@ -6,7 +6,7 @@ from .engine import NAMES, WHY
 GRADE = {"supported": "Backed by evidence", "located": "We found where, not why", "rejected": "Not counted"}
 AREA = {"days": "the number of days", "volume": "how much activity there was", "price": "average prices", "entry_exit": "new or vanished groups"}
 FAULT = {"rate_limited": "The AI service is busy", "timeout": "The AI service took too long", "offline": "The AI service could not be reached",
-         "no_access": "The AI service refused access", "refusal": "The AI service declined this step"}
+         "no_credit": "The AI account has no credit left", "no_access": "The AI service refused access", "refusal": "The AI service declined this step"}
 
 
 def money(cents: int, sign: bool = False) -> str:

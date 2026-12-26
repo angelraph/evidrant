@@ -1,14 +1,13 @@
 import json
-from types import SimpleNamespace as NS
 
-import anthropic
 import httpx2
+import openai
 import pytest
 
 from evidrant.agents.base import AgentFailure, Brief, Finding
-from evidrant.agents.claude import ClaudeTeam
+from evidrant.agents.model import MODEL, PRICES, ModelTeam, _submit_tool
 from evidrant.agents.rules import RuleTeam
-from evidrant.agents.tools import run_tool
+from evidrant.agents.tools import SCOPE, TOOLS, run_tool
 from evidrant.dataset import Comparison, Dataset
 from evidrant.engine import Engine, report
 from evidrant.events import Store
@@ -87,25 +86,38 @@ def test_ai_outage_falls_back_and_says_so(cmp):
     assert any(e["type"] == "agent_failed" for e in store.events("r")) and r["usd"] > 0
 
 
-# ---- the Claude team, with a stand-in for the network ----
-U = NS(input_tokens=1000, output_tokens=100, cache_read_input_tokens=0, cache_creation_input_tokens=0)
+# ---- the OpenAI team: the real library, with a stand-in for the network ----
+def reply(*items, status="completed", why=None):
+    return {"id": "r", "object": "response", "created_at": 0, "model": "m", "status": status, "output": list(items), "tools": [], "tool_choice": "auto",
+            "parallel_tool_calls": True, "incomplete_details": {"reason": why} if why else None, "error": None, "instructions": None, "metadata": {},
+            "usage": {"input_tokens": 1000, "output_tokens": 100, "total_tokens": 1100, "input_tokens_details": {"cached_tokens": 400, "cache_write_tokens": 0},
+                      "output_tokens_details": {"reasoning_tokens": 50}}}
+
+
+THINK = {"type": "reasoning", "id": "rs", "summary": [], "encrypted_content": "sealed"}
 
 
 def tool(name, **inp):
-    return NS(stop_reason="tool_use", usage=U, content=[NS(type="tool_use", id="t", name=name, input=inp)])
+    return reply(THINK, {"type": "function_call", "id": "f", "call_id": "c1", "name": name, "arguments": json.dumps(inp), "status": "completed"})
 
 
-class Fake:
-    def __init__(self, *script):
-        self.script, self.sent = list(script), []
-        self.beta = NS(messages=NS(create=self.create))
+def say(**k):
+    return reply({"type": "message", "id": "m", "role": "assistant", "status": "completed", "content": [{"type": "output_text", "text": json.dumps(k), "annotations": []}]})
 
-    def create(self, **k):
-        self.sent.append(json.loads(json.dumps(k, default=lambda o: vars(o))))
-        x = self.script.pop(0)
+
+def team(*script):
+    script, sent = list(script), []
+
+    def answer(req):
+        assert req.url.path.endswith("/responses")
+        sent.append(json.loads(req.content))
+        x = script.pop(0)
         if isinstance(x, Exception):
             raise x
-        return x
+        return httpx2.Response(x[0], json={"error": {"message": "x", "code": x[1]}}) if isinstance(x, tuple) else httpx2.Response(200, json=x)
+    t = ModelTeam(openai.OpenAI(api_key="test", max_retries=0, http_client=httpx2.Client(transport=httpx2.MockTransport(answer))))
+    t.sent = sent
+    return t
 
 
 def brief(cmp, agent="price", lever="price"):
@@ -115,52 +127,56 @@ def brief(cmp, agent="price", lever="price"):
 WEB = {"kind": "price", "title": "Average price rose for Web", "reason": "seen", "mode": "flat", "where": [{"column": "channel", "value": "Web"}]}
 
 
-def test_claude_agent_looks_then_claims(cmp):
-    f = Fake(tool("price_table", column="channel"), tool("submit_claims", claims=[WEB], note="Web moved."))
-    out = ClaudeTeam(f).investigate(brief(cmp))
-    assert out.claims[0].key() == "price:channel=Web" and out.usage["usd"] == pytest.approx(2 * (1000 * 4 + 100 * 20) / 1e6)
-    assert "tool_choice" not in f.sent[0] and f.sent[0]["output_config"]["effort"] == "medium"
-    assert f.sent[1]["messages"][:1] == f.sent[0]["messages"][:1]
+def test_agent_looks_then_claims(cmp):
+    t = team(tool("price_table", column="channel"), tool("submit_claims", claims=[WEB], note="Web moved."))
+    out = t.investigate(brief(cmp))
+    assert out.claims[0].key() == "price:channel=Web"
+    p = PRICES[MODEL]
+    assert out.usage["usd"] == pytest.approx(2 * (600 * p[0] + 400 * p[2] + 100 * p[1]) / 1e6)
+    one, two = t.sent
+    assert one["store"] is False and all(x["strict"] and x["type"] == "function" for x in one["tools"])
+    assert two["input"][0] == one["input"][0] and two["input"][1]["encrypted_content"] == "sealed"
+    assert [x["type"] for x in two["input"][1:]] == ["reasoning", "function_call", "function_call_output"]
+
+
+def test_every_form_is_valid_for_strict_mode():
+    def check(s):
+        if s.get("type") == "object":
+            assert s["additionalProperties"] is False and set(s["required"]) == set(s["properties"])
+            for v in s["properties"].values():
+                check(v)
+        if "items" in s:
+            check(s["items"])
+    for a in SCOPE:
+        check(_submit_tool(a)["parameters"])
+        for n in SCOPE[a]:
+            check(TOOLS[n][2])
 
 
 def test_agents_cannot_step_outside_their_area(cmp):
     with pytest.raises(PermissionError):
         run_tool(brief(cmp), "outside_factors", {})
-    f = Fake(tool("outside_factors"), tool("submit_claims", claims=[{"kind": "calendar", "title": "abc", "reason": "abc"}], note=""),
-             tool("submit_claims", claims=[], note="nothing"))
-    out = ClaudeTeam(f).investigate(brief(cmp))
+    out = team(tool("outside_factors"), tool("submit_claims", claims=[{"kind": "calendar", "title": "abc", "reason": "abc"}], note=""),
+               tool("submit_claims", claims=[], note="nothing")).investigate(brief(cmp))
     assert out.claims == [] and sum("error" in s for s in out.steps) == 2
 
 
 def test_amounts_smuggled_into_a_claim_are_refused(cmp):
-    f = Fake(tool("submit_claims", claims=[{**WEB, "cents": 999}], note=""), tool("submit_claims", claims=[], note=""))
-    assert ClaudeTeam(f).investigate(brief(cmp)).claims == []
+    assert team(tool("submit_claims", claims=[{**WEB, "cents": 999}], note=""), tool("submit_claims", claims=[], note="")).investigate(brief(cmp)).claims == []
 
 
-req = httpx2.Request("POST", "https://example.test")
+NO = reply({"type": "message", "id": "m", "role": "assistant", "status": "completed", "content": [{"type": "refusal", "refusal": "no"}]})
 
 
 @pytest.mark.parametrize("fault,kind", [
-    (anthropic.RateLimitError("x", response=httpx2.Response(429, request=req), body=None), "rate_limited"),
-    (anthropic.APITimeoutError(request=req), "timeout"),
-    (anthropic.APIConnectionError(request=req), "offline"),
-    (anthropic.AuthenticationError("x", response=httpx2.Response(401, request=req), body=None), "no_access"),
-    (NS(stop_reason="refusal", usage=U, content=[]), "refusal"),
-    (NS(stop_reason="max_tokens", usage=U, content=[]), "max_tokens"),
+    ((429, "rate_limit_exceeded"), "rate_limited"), ((429, "insufficient_quota"), "no_credit"), ((401, "invalid_api_key"), "no_access"),
+    ((500, None), "service_error"), (httpx2.ReadTimeout("x"), "timeout"), (httpx2.ConnectError("x"), "offline"), (NO, "refusal"),
+    (reply(status="incomplete", why="max_output_tokens"), "max_output_tokens"),
 ])
 def test_each_service_fault_has_a_named_path(cmp, fault, kind):
     with pytest.raises(AgentFailure) as e:
-        ClaudeTeam(Fake(fault)).investigate(brief(cmp))
+        team(fault).investigate(brief(cmp))
     assert e.value.kind == kind
-
-
-def test_schema_failure_is_sent_again_once(cmp):
-    bad = NS(stop_reason="schema_enforcement_failed", usage=U, content=[])
-    assert ClaudeTeam(Fake(bad, tool("submit_claims", claims=[], note=""))).investigate(brief(cmp)).usage["calls"] == 2
-
-
-def say(**k):
-    return NS(stop_reason="end_turn", usage=U, content=[NS(type="text", text=json.dumps(k))])
 
 
 def test_skeptic_can_lower_but_never_raise(cmp):
@@ -169,10 +185,9 @@ def test_skeptic_can_lower_but_never_raise(cmp):
     c = C("volume", where={"channel": "Partner"})
     low = Verdict(grade="located", how_we_know="x", would_change_our_mind="y")
     high = low.model_copy(update={"grade": "supported"})
-    f = Fake(say(action="agree", safer_title="", objection="doubt"), say(action="downgrade", safer_title="", objection="doubt"))
-    t = ClaudeTeam(f)
+    t = team(say(action="agree", safer_title="", objection="doubt"), say(action="downgrade", safer_title="", objection="doubt"))
     assert t.challenge(c, low)[1].grade == "located" and t.challenge(c, high)[1].grade == "located"
-    assert "some reason" not in json.dumps(f.sent)
+    assert "some reason" not in json.dumps(t.sent)
 
 
 def test_instructions_hidden_in_the_data_change_nothing():

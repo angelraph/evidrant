@@ -1,11 +1,11 @@
-"""Specialists and Skeptic backed by Claude. The model chooses what to look at and what to assert.
+"""Specialists and Skeptic backed by OpenAI. The model chooses what to look at and what to assert.
 It never supplies an amount, a grade or code."""
 from __future__ import annotations
 
 import json
 import os
 
-import anthropic
+import openai
 
 from ..claims import Claim, parse_claim
 from ..skeptic import Verdict
@@ -13,9 +13,11 @@ from . import tools
 from .base import AgentFailure, Brief, Finding
 from .rules import RuleTeam
 
-MODEL = os.environ.get("EVIDRANT_MODEL", "claude-opus-5-6")
-# USD per million tokens: input, output, cache read, cache write. Used for spending limits and shown costs.
-PRICES = {"claude-opus-5-6": (4.0, 20.0, 0.20, 5.0), "claude-sonnet-5-6": (2.0, 10.0, 0.10, 2.5)}
+MODEL = os.environ.get("EVIDRANT_MODEL", "gpt-6.2-sol")
+# USD per million tokens: input, output, cached input, cache write. Used for spending limits and shown costs.
+PRICES = {"gpt-6.3-astra": (8.0, 40.0, 0.40, 10.0), "gpt-6.2-sol": (2.0, 10.0, 0.10, 2.5), "gpt-6.1-terra": (1.0, 5.0, 0.05, 1.25),
+          "gpt-6-luna": (0.10, 0.50, 0.01, 0.125)}
+DEAREST = PRICES["gpt-6.3-astra"]     # An unknown model is counted at the highest price, so limits stay safe.
 MAX_TURNS = 5
 
 ROLE = {
@@ -59,8 +61,8 @@ def _submit_tool(agent: str) -> dict:
         props["driver"] = s
     if agent == "quality":
         props["dates"] = {"type": "array", "items": {"type": "string", "format": "date"}, "description": "Only for kind 'event'; otherwise empty."}
-    return {"name": "submit_claims", "description": "Finish by handing in your claims. Call once.", "strict": True,
-            "input_schema": _obj({"claims": {"type": "array", "items": _obj(props)}, "note": {"type": "string", "description": "One plain sentence on what you saw."}})}
+    return {"type": "function", "name": "submit_claims", "description": "Finish by handing in your claims. Call once.", "strict": True,
+            "parameters": _obj({"claims": {"type": "array", "items": _obj(props)}, "note": {"type": "string", "description": "One plain sentence on what you saw."}})}
 
 
 def to_claim(raw: dict) -> Claim:
@@ -82,74 +84,79 @@ def to_claim(raw: dict) -> Claim:
 
 class Usage(dict):
     def add(self, u) -> None:
-        read, write = getattr(u, "cache_read_input_tokens", 0) or 0, getattr(u, "cache_creation_input_tokens", 0) or 0
-        p = PRICES.get(MODEL, PRICES["claude-opus-5-6"])
-        self["input"] = self.get("input", 0) + u.input_tokens + read + write
+        if u is None:
+            return
+        d = u.input_tokens_details
+        read, write = (d.cached_tokens or 0, getattr(d, "cache_write_tokens", 0) or 0) if d else (0, 0)
+        p = PRICES.get(MODEL, DEAREST)
+        plain = max(0, u.input_tokens - read - write)
+        self["input"] = self.get("input", 0) + u.input_tokens
         self["output"] = self.get("output", 0) + u.output_tokens
         self["calls"] = self.get("calls", 0) + 1
-        self["usd"] = round(self.get("usd", 0.0) + (u.input_tokens * p[0] + u.output_tokens * p[1] + read * p[2] + write * p[3]) / 1e6, 6)
+        self["usd"] = round(self.get("usd", 0.0) + (plain * p[0] + u.output_tokens * p[1] + read * p[2] + write * p[3]) / 1e6, 6)
 
 
-class ClaudeTeam:
-    def __init__(self, client: anthropic.Anthropic | None = None, effort: str = "medium"):
-        self.client = client or anthropic.Anthropic(timeout=90.0, max_retries=2)
+class ModelTeam:
+    def __init__(self, client: openai.OpenAI | None = None, effort: str = "medium"):
+        self.client = client or openai.OpenAI(timeout=90.0, max_retries=2)
         self.effort, self.rules = effort, RuleTeam()
 
     def _call(self, usage: Usage, **kw):
-        out = {"effort": self.effort, **kw.pop("output_config", {})}
-        for attempt in range(2):
-            try:
-                r = self.client.beta.messages.create(
-                    model=MODEL, max_tokens=8000, cache_control={"type": "ephemeral"}, output_config=out,
-                    betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kw)
-            except anthropic.AuthenticationError as e:
-                raise AgentFailure("no_access", "The AI service refused our key.", usage) from e
-            except anthropic.RateLimitError as e:
-                raise AgentFailure("rate_limited", "The AI service is busy.", usage) from e
-            except anthropic.APITimeoutError as e:
-                raise AgentFailure("timeout", "The AI service took too long.", usage) from e
-            except anthropic.APIConnectionError as e:
-                raise AgentFailure("offline", "The AI service could not be reached.", usage) from e
-            except anthropic.APIStatusError as e:
-                raise AgentFailure("service_error", f"The AI service returned an error ({e.status_code}).", usage) from e
-            usage.add(r.usage)
-            if r.stop_reason != "schema_enforcement_failed":
-                break
-        if r.stop_reason not in ("tool_use", "end_turn"):
-            raise AgentFailure(r.stop_reason or "unknown", "The AI service stopped before finishing.", usage)
+        try:
+            # store=False: OpenAI keeps no copy for later use, so we send the history ourselves each turn.
+            r = self.client.responses.create(model=MODEL, store=False, max_output_tokens=25000, reasoning={"effort": self.effort}, **kw)
+        except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
+            raise AgentFailure("no_access", "The AI service refused our key.", usage) from e
+        except openai.RateLimitError as e:
+            if e.code == "insufficient_quota":
+                raise AgentFailure("no_credit", "The AI account has no credit left.", usage) from e
+            raise AgentFailure("rate_limited", "The AI service is busy.", usage) from e
+        except openai.APITimeoutError as e:
+            raise AgentFailure("timeout", "The AI service took too long.", usage) from e
+        except openai.APIConnectionError as e:
+            raise AgentFailure("offline", "The AI service could not be reached.", usage) from e
+        except openai.APIStatusError as e:
+            raise AgentFailure("service_error", f"The AI service returned an error ({e.status_code}).", usage) from e
+        usage.add(r.usage)
+        if r.status != "completed":
+            # A cut-off answer can hold half a tool call, so nothing in it is used.
+            why = r.incomplete_details.reason if r.incomplete_details else r.status
+            raise AgentFailure(why or "unknown", "The AI service stopped before finishing.", usage)
+        if any(c.type == "refusal" for x in r.output if x.type == "message" for c in x.content):
+            raise AgentFailure("refusal", "The AI service declined this step.", usage)
         return r
 
     def investigate(self, b: Brief) -> Finding:
         if b.agent == "calendar":
             return self.rules.investigate(b)     # Counting weekdays needs no AI.
         usage, steps = Usage(), []
-        kit = [{"name": n, "description": tools.TOOLS[n][1], "strict": True, "input_schema": tools.TOOLS[n][2]} for n in tools.SCOPE[b.agent]]
+        kit = [{"type": "function", "name": n, "description": tools.TOOLS[n][1], "strict": True, "parameters": tools.TOOLS[n][2]} for n in tools.SCOPE[b.agent]]
         brief = {"before": f"{b.cmp.a.start} to {b.cmp.a.end}", "after": f"{b.cmp.b.start} to {b.cmp.b.end}", "one_item_is": b.cmp.ds.unit,
                  "columns": b.cmp.ds.dims, "unexplained_in_your_area": round(b.settlement.gaps[b.lever] / 100),
                  "already_counted": [c.key() for c in b.accepted], "already_turned_down": b.refused}
         messages: list = [{"role": "user", "content": json.dumps(brief)}]
         for _ in range(MAX_TURNS):
-            r = self._call(usage, system=ROLE[b.agent] + COMMON, tools=[*kit, _submit_tool(b.agent)], messages=messages)
-            messages.append({"role": "assistant", "content": r.content})
-            calls = [x for x in r.content if x.type == "tool_use"] if r.stop_reason == "tool_use" else []
+            r = self._call(usage, instructions=ROLE[b.agent] + COMMON, tools=[*kit, _submit_tool(b.agent)], input=messages)
+            messages += [x.to_dict() for x in r.output]      # Everything goes back unchanged, reasoning included.
+            calls = [x for x in r.output if x.type == "function_call"]
             if not calls:
                 messages.append({"role": "user", "content": "Call submit_claims now. An empty list is fine."})
                 continue
-            results = []
             for x in calls:
                 try:
+                    args = json.loads(x.arguments)
                     if x.name == "submit_claims":
-                        claims = [to_claim(c) for c in x.input["claims"][:2]]
+                        claims = [to_claim(c) for c in args["claims"][:2]]
                         if any(c.kind not in tools.KINDS[b.agent] for c in claims):
                             raise PermissionError("That kind of claim is outside your area.")
-                        return Finding(claims, str(x.input["note"])[:300], MODEL, steps, dict(usage))
-                    out = tools.run_tool(b, x.name, x.input)
-                    steps.append({"tool": x.name, "input": x.input, "rows": len(out)})
-                    results.append({"type": "tool_result", "tool_use_id": x.id, "content": json.dumps(out)})
+                        return Finding(claims, str(args["note"])[:300], MODEL, steps, dict(usage))
+                    out = tools.run_tool(b, x.name, args)
+                    steps.append({"tool": x.name, "input": args, "rows": len(out)})
+                    answer = json.dumps(out)
                 except (ValueError, KeyError, TypeError, PermissionError) as e:
                     steps.append({"tool": x.name, "error": str(e)[:200]})
-                    results.append({"type": "tool_result", "tool_use_id": x.id, "content": str(e)[:500], "is_error": True})
-            messages.append({"role": "user", "content": results})
+                    answer = json.dumps({"error": str(e)[:500]})
+                messages.append({"type": "function_call_output", "call_id": x.call_id, "output": answer})
         raise AgentFailure("no_answer", "The agent did not reach an answer in time.", usage)
 
     def challenge(self, claim: Claim, verdict: Verdict) -> tuple[Claim, Verdict, dict]:
@@ -160,10 +167,10 @@ class ClaudeTeam:
         shown = {"claim": claim.model_dump(mode="json", exclude={"reason"}), "grade_from_checks": verdict.grade,
                  "evidence": verdict.how_we_know, "checks": verdict.checks}
         schema = _obj({"action": {"type": "string", "enum": ["agree", "reword", "downgrade"]}, "safer_title": {"type": "string"}, "objection": {"type": "string"}})
-        r = self._call(usage, system=SKEPTIC, messages=[{"role": "user", "content": json.dumps(shown)}],
-                       output_config={"format": {"type": "json_schema", "schema": schema}})
+        r = self._call(usage, instructions=SKEPTIC, input=[{"role": "user", "content": json.dumps(shown)}],
+                       text={"format": {"type": "json_schema", "name": "challenge", "schema": schema, "strict": True}})
         try:
-            a = json.loads([x for x in r.content if x.type == "text"][-1].text)
+            a = json.loads(r.output_text)
             title = a["safer_title"].strip()
             if a["action"] == "reword" and 3 <= len(title) <= 90:
                 claim = claim.model_copy(update={"title": title})

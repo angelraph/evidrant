@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -29,10 +30,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings:
-    def __init__(self, env=os.environ):
+    def __init__(self, env=None):
+        if env is None:
+            load_dotenv(ROOT / ".env")       # Local use only. Real environment settings win.
+            env = os.environ
         self.var = Path(env.get("EVIDRANT_VAR", ROOT / "var"))
-        self.ai = env.get("EVIDRANT_AI", "auto")           # auto: on when a key is set. on: use a local sign-in. off.
-        self.ai_on = self.ai == "on" or (self.ai == "auto" and bool(env.get("ANTHROPIC_API_KEY")))
+        self.ai_on = env.get("EVIDRANT_AI", "auto") != "off" and bool(env.get("OPENAI_API_KEY"))
         self.run_usd = float(env.get("EVIDRANT_RUN_USD", "0.60"))
         self.day_usd = float(env.get("EVIDRANT_DAY_USD", "10"))
         self.per_hour = int(env.get("EVIDRANT_RUNS_PER_HOUR", "10"))
@@ -80,8 +83,8 @@ class Runner:
             team = RuleTeam()
             if self.busy[run]:
                 if self._team is None:
-                    from .agents.claude import ClaudeTeam
-                    self._team = ClaudeTeam()
+                    from .agents.model import ModelTeam
+                    self._team = ModelTeam()
                 team = self._team
             Engine(self.store, self.comparison(run), team, max_usd=self.cfg.run_usd).run(run, self.stop.is_set)
         except Exception:

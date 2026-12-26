@@ -4,13 +4,13 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 
 **AI coding help:** Claude Code (Claude Opus 5.6) helped design, write and test this project under the team's direction.
 
-**AI model in the product:** Claude Opus 5.6 by Anthropic, through the official API.
+**AI model in the product:** GPT-6.2 Sol by OpenAI, through the official API.
 
 | Open source | Licence |
 |---|---|
-| anthropic (Python SDK) | Apache-2.0 |
+| openai (Python SDK) | Apache-2.0 |
 | FastAPI, Pydantic, DuckDB, python-multipart (Apache-2.0) | MIT unless noted |
-| Uvicorn, NumPy, pandas | BSD-3-Clause |
+| python-dotenv, Uvicorn, NumPy, pandas | BSD-3-Clause |
 | pytest, Hypothesis (MPL-2.0), HTTPX (BSD-3-Clause) | MIT unless noted |
 | React, Vite | MIT |
 | TypeScript | Apache-2.0 |

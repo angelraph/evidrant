@@ -33,15 +33,16 @@ uv run uvicorn evidrant.api:create_app --factory --port 8000
 
 Open http://localhost:8000 and choose **Try the example**. Without a key, fixed rules investigate instead of AI, and the app says so.
 
-To use Claude agents, sign in and switch AI on before starting the server:
+To use AI agents, create a file named `.env` in this folder with your [OpenAI API key](https://platform.openai.com/api-keys), then restart the server. Git ignores this file.
 
 ```
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+OPENAI_API_KEY=your-key-here
 ```
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `EVIDRANT_AI` | `auto` | `auto` uses AI when `ANTHROPIC_API_KEY` is set. `on` also accepts an `ant` sign-in. `off` uses rules only |
+| `EVIDRANT_AI` | `auto` | `auto` uses AI when `OPENAI_API_KEY` is set. `off` uses rules only |
+| `EVIDRANT_MODEL` | `gpt-6.2-sol` | The OpenAI model |
 | `EVIDRANT_RUN_USD` | `0.60` | An investigation starts no new round after spending this much |
 | `EVIDRANT_DAY_USD` | `10` | No new AI investigation starts if it could pass this daily amount |
 | `EVIDRANT_RUNS_PER_HOUR` | `10` | Investigations per visitor per hour |

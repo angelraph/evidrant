@@ -50,7 +50,7 @@ export default function Setup({ status }: { status: Status | null }) {
       <ul>
         <li>We keep daily totals only. The original file is deleted within an hour, or as soon as the investigation starts.</li>
         <li>Everything is deleted after {status?.keep_hours ?? 24} hours. You can also delete it yourself at any time.</li>
-        <li>If AI agents are on, Anthropic receives category names, averages and dates, and may keep them for 30 days. It never receives your rows. Please leave out personal details.</li>
+        <li>If AI agents are on, OpenAI receives category names, averages and dates, and may keep them for up to 30 days to check for misuse. It never receives your rows. Please leave out personal details.</li>
       </ul>
     </>}
 
@@ -74,7 +74,7 @@ export default function Setup({ status }: { status: Status | null }) {
       <p>Your data covers {day(built.periods.first)} to {day(built.periods.last)}. We suggest the periods below.{built.skipped_rows > 0 && ` We skipped ${built.skipped_rows.toLocaleString()} rows that could not be read.`}</p>
       <fieldset className="period"><legend>Before</legend><Day id="a0" label="From" v={p.a0} set={v => setP({ ...p, a0: v })} b={built} /><Day id="a1" label="To" v={p.a1} set={v => setP({ ...p, a1: v })} b={built} /></fieldset>
       <fieldset className="period"><legend>After</legend><Day id="b0" label="From" v={p.b0} set={v => setP({ ...p, b0: v })} b={built} /><Day id="b1" label="To" v={p.b1} set={v => setP({ ...p, b1: v })} b={built} /></fieldset>
-      {status?.ai ? <Check label="Use AI agents" hint="Sends category names, averages and dates to Anthropic, never your rows" on={ai} set={() => setAi(!ai)} />
+      {status?.ai ? <Check label="Use AI agents" hint="Sends category names, averages and dates to OpenAI, never your rows" on={ai} set={() => setAi(!ai)} />
         : <p className="notice">AI agents are off right now, so fixed rules will investigate. Every check still runs.</p>}
       <div className="actions"><button className="button" disabled={!!busy}>Find out why</button><button type="button" className="button quiet" onClick={() => { setBuilt(null); setErr(""); }}>Back</button></div>
     </form>}

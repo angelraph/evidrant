@@ -96,7 +96,7 @@ def test_hourly_limit(tmp_path):
 
 
 def test_daily_cap_counts_runs_in_progress(tmp_path):
-    a = app(tmp_path, EVIDRANT_AI="on", EVIDRANT_DAY_USD="1.0", EVIDRANT_RUN_USD="0.6")
+    a = app(tmp_path, EVIDRANT_AI="auto", OPENAI_API_KEY="test", EVIDRANT_DAY_USD="1.0", EVIDRANT_RUN_USD="0.6")
     r = a.state.runner
     assert r.ai_allowed()
     r.busy["x"] = True

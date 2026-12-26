@@ -65,8 +65,8 @@ def one(job):
     store.create("r", {})
     team = RuleTeam()
     if ai:
-        from evidrant.agents.claude import ClaudeTeam
-        team = ClaudeTeam()
+        from evidrant.agents.model import ModelTeam
+        team = ModelTeam()
     r = Engine(store, cmp, team, scheduler=choose if sched == "remainder" else round_robin).run("r")
     got = {c["key"]: c for c in r["causes"]}
     want = truth(ds) if planted else {}
@@ -99,13 +99,13 @@ def main():
     a.add_argument("--seeds", type=int, default=12)
     a.add_argument("--first", type=int, default=100)
     a.add_argument("--name", default="rules")
-    a.add_argument("--ai", action="store_true", help="Use Claude. This costs money.")
+    a.add_argument("--ai", action="store_true", help="Use OpenAI. This costs money.")
     o = a.parse_args()
     jobs = [(s, k, m, o.ai) for s in range(o.first, o.first + o.seeds) for k in ("planted", "nothing") for m in ("remainder", "round_robin")]
     t = time.time()
     with ProcessPoolExecutor(min(3, os.cpu_count() or 1)) as pool:
         rows = list(pool.map(one, jobs))
-    res = {"recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "agents": "claude" if o.ai else "fixed rules, no AI",
+    res = {"recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "agents": "openai" if o.ai else "fixed rules, no AI",
            "data": "made-up, seeds %d to %d" % (o.first, o.first + o.seeds - 1), "summary": summary(rows), "runs": rows}
     p = Path(__file__).parent / "results" / f"{o.name}.json"
     p.write_text(json.dumps(res, indent=1), encoding="utf-8")

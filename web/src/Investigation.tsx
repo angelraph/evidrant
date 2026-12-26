@@ -68,7 +68,7 @@ export default function Investigation({ id, saved = false }: { id: string; saved
     <div><h2>What the agents are doing</h2>{log}<p className="sr" aria-live="polite">{seen[seen.length - 1]?.text}</p></div>
   </section>;
 
-  const by = rep.by.map(b => b === "rules" ? "fixed rules, without AI" : b === "claude-opus-5-6" ? "Claude Opus 5.6" : b).join(" and ") || "calendar facts only";
+  const by = rep.by.map(b => b === "rules" ? "fixed rules, without AI" : `OpenAI ${b}`).join(" and ") || "calendar facts only";
   return <>
     <section className="result">
       {context}
