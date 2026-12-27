@@ -21,7 +21,7 @@ DEAREST = PRICES["gpt-6.3-astra"]     # An unknown model is counted at the highe
 MAX_TURNS = 5
 
 ROLE = {
-    "price": "You are the Price specialist. Find where the average amount per item moved. Use mode 'flat' when the change is a similar amount everywhere (such as a fee) and 'percent' when it scales with price.",
+    "price": "You are the Price specialist. Find where the average amount per item moved. Use mode 'flat' when the change is a similar amount everywhere (such as a fee) and 'percent' when it scales with price. Also check whether the records list a separate fee. If that fee changed, submit it first with kind 'charge' (leave 'where' empty; 'mode' is ignored).",
     "demand": "You are the Demand specialist. Decide whether an outside factor plausibly changed activity. Only propose a factor that differs between the periods and is linked with activity on other days.",
     "mix": "You are the Mix specialist. Find which groups gained or lost activity. Prefer the narrowest group that holds most of the gap. Do not claim a reason: you only show where it happened.",
     "quality": "You are the Data Quality specialist. Look for days with no records and for single days that were far outside normal.",
@@ -76,6 +76,8 @@ def to_claim(raw: dict) -> Claim:
         d["where"] = where
     else:
         d.pop("where", None)
+    if d["kind"] != "price":
+        d.pop("mode", None)
     if d["kind"] != "event":
         d.pop("dates", None)
     d["title"], d["reason"] = d["title"][:90], d["reason"][:400]

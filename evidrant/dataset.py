@@ -27,13 +27,15 @@ class Period:
 
 @dataclass
 class Dataset:
-    """rows: date, one text column per dimension, n (count), cents (integer amount)."""
+    """rows: date, one text column per dimension, n (count), cents (integer amount), and optionally
+    fee (integer cents of a recorded fee that is already included in cents)."""
     rows: pd.DataFrame
     dims: list[str]
     drivers: pd.DataFrame = field(default_factory=pd.DataFrame)  # indexed by date
     name: str = "data"
     unit: str = "transaction"
     note: str = ""
+    fee_name: str = ""
     _daily: pd.DataFrame | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self):
@@ -43,7 +45,8 @@ class Dataset:
             r[d] = r[d].astype(str)
         r["n"] = r["n"].astype("int64")
         r["cents"] = r["cents"].astype("int64")
-        self.rows = r.groupby(["date", *self.dims], as_index=False, sort=True)[["n", "cents"]].sum()
+        r["fee"] = r["fee"].astype("int64") if "fee" in r else 0
+        self.rows = r.groupby(["date", *self.dims], as_index=False, sort=True)[["n", "cents", "fee"]].sum()
         if len(self.drivers.columns):
             self.drivers = self.drivers.sort_index()
 
@@ -85,6 +88,9 @@ class Comparison:
             self.q_a, self.q_b = self.n_a / oa[self.dow], self.n_b / ob[self.dow]
             self.p_a = np.where(self.regular, self.c_a / np.maximum(self.n_a, 1), 0.0)
             self.p_b = np.where(self.regular, self.c_b / np.maximum(self.n_b, 1), 0.0)
+            # Change in the recorded fee per item, cell by cell.
+            self.fee_step = np.where(self.regular, cells["fee_b"].to_numpy(float) / np.maximum(self.n_b, 1)
+                                     - cells["fee_a"].to_numpy(float) / np.maximum(self.n_a, 1), 0.0)
         self.total_a, self.total_b = int(ra["cents"].sum()), int(rb["cents"].sum())
         self.delta = self.total_b - self.total_a
         # Scale for "is this big enough to matter", safe when the change is close to zero.
@@ -100,7 +106,7 @@ class Comparison:
 
     def _cells(self, rows: pd.DataFrame) -> pd.DataFrame:
         dow = rows["date"].dt.day_of_week if self.by_weekday else 0
-        return rows.assign(dow=dow).groupby(["dow", *self.ds.dims])[["n", "cents"]].sum()
+        return rows.assign(dow=dow).groupby(["dow", *self.ds.dims])[["n", "cents", "fee"]].sum()
 
     def mask(self, where: dict[str, str]) -> np.ndarray:
         m = np.ones(len(self.dow), bool)

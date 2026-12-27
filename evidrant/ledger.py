@@ -15,7 +15,7 @@ from math import factorial
 import numpy as np
 import pandas as pd
 
-from .claims import (CalendarClaim, Claim, DriverClaim, EntryExitClaim, EventClaim, MissingDaysClaim,
+from .claims import (CalendarClaim, ChargeClaim, Claim, DriverClaim, EntryExitClaim, EventClaim, MissingDaysClaim,
                      PriceClaim, VolumeClaim)
 from .dataset import Comparison
 
@@ -115,6 +115,10 @@ def measure(cmp: Comparison, claims: list[Claim]) -> dict[str, Effect]:
         base = float((day_b * q)[m].sum())
         f = float((day_b * cmp.q_b)[m].sum()) / base if base > 0 else 1.0
         out[k] = Effect(volume=np.where(m, f, 1.0), measured=f)
+    step = np.zeros(ncell)
+    for c in by(ChargeClaim):
+        step = cmp.fee_step
+        out[c.key()] = Effect(price_add=step, measured=float((cmp.n_b * step).sum() / max(cmp.n_b.sum(), 1)))
     price = by(PriceClaim)
     mode = {c.key(): c.mode for c in price}
     for k, m in _own(cmp, price).items():
@@ -122,10 +126,10 @@ def measure(cmp: Comparison, claims: list[Claim]) -> dict[str, Effect]:
         if w.sum() == 0:
             out[k] = Effect(price_add=np.zeros(ncell))
         elif mode[k] == "flat":
-            f = float((w * (cmp.p_b - cmp.p_a)).sum() / w.sum())
+            f = float((w * (cmp.p_b - step - cmp.p_a)).sum() / w.sum())
             out[k] = Effect(price_add=m * f, measured=f)
         else:
-            f = float((w * cmp.p_b).sum() / (w * cmp.p_a).sum())
+            f = float((w * (cmp.p_b - step)).sum() / (w * cmp.p_a).sum())
             out[k] = Effect(price_mul=np.where(m, f, 1.0), measured=f)
     for c in by(EntryExitClaim):
         out[c.key()] = Effect(irregular=True)

@@ -7,7 +7,7 @@ export type Run = { config: Config; events: Ev[]; report: Report | null };
 export type Status = { ai: boolean; ai_configured: boolean; keep_hours: number; max_mb: number; example: { a: [string, string]; b: [string, string] } };
 export type Column = { name: string; dates: Record<string, [string, string]>; number: boolean; distinct: number; sample: string[] };
 export type Upload = { id: string; name: string; rows: number; columns: Column[]; formats: Record<string, string>; date_is_ambiguous: boolean;
-  suggest: { date: string; date_format: string; amount: string; count: string | null; groups: string[] } };
+  suggest: { date: string; date_format: string; amount: string; count: string | null; fee: string | null; groups: string[] } };
 export type Built = { source: string; rows: number; skipped_rows: number; days: number; periods: { a: [string, string]; b: [string, string]; first: string; last: string } };
 export type Saved = { id: string; title: string; recorded_at: string; by: string[] };
 

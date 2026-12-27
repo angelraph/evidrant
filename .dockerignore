@@ -5,5 +5,6 @@ web/dist
 !evidrant
 **/__pycache__
 !recordings
+!data/taxi
 !pyproject.toml
 !uv.lock

@@ -23,6 +23,8 @@ MIN_PLACEBOS = 3
 ODD_DAY = 4.0          # robust standard deviations
 ORDINARY = 0.2         # reject when this share of other periods, or more, moved at least as much
 UNUSUAL = 0.1
+PROVEN = 0.05           # the chance of luck must be at or below this for "backed by evidence"
+STANDS_ALONE = {"calendar", "missing_days", "charge", "driver"}
 
 
 class Verdict(BaseModel):
@@ -55,10 +57,11 @@ def review(cmp: Comparison, accepted: list[Claim], claim: Claim) -> Verdict:
     share = abs(after.amounts[claim.key()]) / cmp.scale
     if not np.isfinite(share) or share < MIN_SHARE:
         return no("Its effect is too small to matter (under 1% of the change).", share=round(float(share), 4))
-    # A true cause must shrink the gap it is about, not only the net total, which can cancel by luck.
-    lever = {"calendar": "days", "missing_days": "days", "price": "price", "entry_exit": "entry_exit"}.get(claim.kind, "volume")
+    # A cause inferred from the gap must shrink that gap, not only the net total, which can cancel by luck.
+    # Recorded facts, and factors proven on other days, may enlarge it: real causes can pull in opposite directions.
+    lever = {"calendar": "days", "missing_days": "days", "price": "price", "charge": "price", "entry_exit": "entry_exit"}.get(claim.kind, "volume")
     g0, g1 = (float(np.abs(s.gap_cells[lever]).sum()) for s in (before, after))
-    if g1 >= g0:
+    if g1 >= g0 and claim.kind not in STANDS_ALONE:
         return no("Counting it would leave more unexplained, not less.", gap_before=round(g0), gap_after=round(g1))
     v = globals()[f"_{claim.kind}"](cmp, accepted, claim, after.effects[claim.key()].measured)
     v.checks |= {"share_of_change": round(float(share), 4), "gap_before": round(g0), "gap_after": round(g1)}
@@ -134,6 +137,13 @@ def _driver(cmp, accepted, claim, size):
                    would_change_our_mind="The link disappearing in newer data, or another factor that moves with it.")
 
 
+def _charge(cmp, accepted, claim, size):
+    return Verdict(grade="supported", checks={"average_change_per_item_cents": round(size, 2)},
+                   how_we_know=f"The records list this fee separately ({cmp.ds.fee_name}). It added ${size / 100:.2f} per {cmp.ds.unit} on average."
+                   if size >= 0 else f"The records list this fee separately ({cmp.ds.fee_name}). It fell by ${-size / 100:.2f} per {cmp.ds.unit} on average.",
+                   would_change_our_mind="A mistake in the recorded fee. This counts only the fee itself, not customers who changed their plans because of it.")
+
+
 def _windows(cmp: Comparison) -> list[tuple[Period, Period]]:
     """Back-to-back stretches of the same length that touch neither period being compared."""
     n = len(cmp.b.days)
@@ -150,26 +160,43 @@ def _windows(cmp: Comparison) -> list[tuple[Period, Period]]:
     return out
 
 
+def chance(size: float, others: list[float], searched: int) -> float:
+    """How likely a move this big is by luck, given normal ups and downs and how many groups were searched to find it."""
+    n = len(others)
+    spread = float(np.sqrt(np.mean(np.square(others)))) or 1e-9
+    t = abs(size) / spread
+    x = np.linspace(0, np.pi / 2, 4001)      # Student's t with n degrees of freedom: u = sqrt(n) * tan(x)
+    density = np.cos(x) ** (n - 1)
+    tail = density[x >= np.arctan(t / np.sqrt(n))].sum() / density.sum()
+    return float(min(1.0, tail * searched))
+
+
 def _has_data(cmp: Comparison, p: Period) -> bool:
     return bool(cmp.ds.daily().index.isin(p.days).any())
 
 
-def _measured(cmp, claim, size, noun):
+def _measured(cmp, accepted, claim, size, noun):
     here = _log(claim, cmp, size)
+    fees = [c for c in accepted if c.kind == "charge"]     # Keep recorded fees out of the comparison periods too.
     others = []
     if "elsewhere" not in cmp.memo:
         cmp.memo["elsewhere"] = [Comparison(cmp.ds, a, b) for a, b in _windows(cmp) if _has_data(cmp, a) and _has_data(cmp, b)]
     for c in cmp.memo["elsewhere"]:
         try:
-            others.append(abs(_log(claim, c, settle(c, [claim]).effects[claim.key()].measured)))
+            others.append(abs(_log(claim, c, settle(c, [*fees, claim]).effects[claim.key()].measured)))
         except ValueError:
             continue
     checks = {"size_here": round(here, 4), "largest_elsewhere": round(max(others), 4) if others else None, "periods_checked": len(others)}
     share = (1 + sum(o >= abs(here) for o in others)) / (1 + len(others))
     checks["share_moving_as_much"] = round(share, 3)
-    if len(others) >= MIN_PLACEBOS and share > max(ORDINARY, 1 / (1 + len(others))):
+    luck = 0.0
+    if len(others) >= MIN_PLACEBOS:
+        searched = int(np.prod([cmp.segments[d].nunique() for d in claim.where])) if claim.where else 1
+        luck = chance(here, others, searched)
+        checks |= {"groups_searched": searched, "chance_of_luck": round(luck, 4)}
+    if len(others) >= MIN_PLACEBOS and (share > max(ORDINARY, 1 / (1 + len(others))) or luck > ORDINARY):
         return None, checks, no(f"Changes in {noun} this big are ordinary in other periods.", **checks)
-    unusual = len(others) >= MIN_PLACEBOS and share <= max(UNUSUAL, 1 / (1 + len(others)))
+    unusual = len(others) >= MIN_PLACEBOS and share <= max(UNUSUAL, 1 / (1 + len(others))) and luck <= PROVEN
     return unusual, checks, None
 
 
@@ -182,11 +209,12 @@ def _log(claim, cmp, size):
 
 
 def _price(cmp, accepted, claim, size):
-    unusual, checks, bad = _measured(cmp, claim, size, "average price")
+    unusual, checks, bad = _measured(cmp, accepted, claim, size, "average price")
     if bad:
         return bad
     m = cmp.mask(claim.where) & cmp.regular
-    same = float((cmp.n_b * m * (np.sign(cmp.p_b - cmp.p_a) == np.sign(_log(claim, cmp, size)))).sum() / (cmp.n_b * m).sum())
+    step = cmp.fee_step if any(c.kind == "charge" for c in accepted) else 0.0
+    same = float((cmp.n_b * m * (np.sign(cmp.p_b - step - cmp.p_a) == np.sign(_log(claim, cmp, size)))).sum() / (cmp.n_b * m).sum())
     checks["same_direction_share"] = round(same, 3)
     if unusual and same >= 0.8:
         return Verdict(grade="supported", checks=checks,
@@ -197,7 +225,7 @@ def _price(cmp, accepted, claim, size):
 
 
 def _volume(cmp, accepted, claim, size):
-    unusual, checks, bad = _measured(cmp, claim, size, "activity")
+    unusual, checks, bad = _measured(cmp, accepted, claim, size, "activity")
     if bad:
         return bad
     extra = " The change is unusually large next to other periods." if unusual else ""

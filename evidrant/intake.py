@@ -20,6 +20,7 @@ FORMATS = {"%Y-%m-%d": "year-month-day", "%d/%m/%Y": "day/month/year", "%m/%d/%Y
            "%d-%m-%Y": "day-month-year", "%m-%d-%Y": "month-day-year", "%d.%m.%Y": "day.month.year", "%d %b %Y": "day month year", "%b %d, %Y": "month day, year"}
 DATE_HINT = re.compile(r"date|day|time|created|ordered", re.I)
 MONEY_HINT = re.compile(r"amount|revenue|sales|total|price|value|net|gross|paid", re.I)
+FEE_HINT = re.compile(r"fee|surcharge|shipping|delivery|toll", re.I)
 COUNT_HINT = re.compile(r"^(qty|quantity|units|count|orders|items)$", re.I)
 
 
@@ -110,16 +111,18 @@ def inspect(path: Path) -> dict:
     groups = [c["name"] for c in cols if not c["number"] and not c["dates"] and 2 <= c["distinct"] <= 60]
     return {"rows": rows, "columns": cols, "suggest": {
         "date": d, "date_format": next(iter(fmts)), "amount": amount,
-        "count": next((c["name"] for c in cols if c["number"] and c["whole"] and COUNT_HINT.search(c["name"])), None), "groups": groups[:3]},
+        "count": next((c["name"] for c in cols if c["number"] and c["whole"] and COUNT_HINT.search(c["name"])), None),
+        "fee": next((c["name"] for c in cols if c["number"] and FEE_HINT.search(c["name"]) and c["name"] != amount), None), "groups": groups[:3]},
         "date_is_ambiguous": len({tuple(v) for v in fmts.values()}) > 1, "formats": FORMATS}
 
 
 def build(path: Path, *, date_col: str, date_format: str, amount: str, count: str | None, groups: list[str], factors: list[str],
+          fee: str | None = None,
           name: str = "Your data") -> tuple[Dataset, dict]:
     db = _open(path)
     try:
         have = {r[0] for r in db.execute("DESCRIBE t").fetchall()}
-        used = [date_col, amount, *([count] if count else []), *groups, *factors]
+        used = [date_col, amount, *([count] if count else []), *([fee] if fee else []), *groups, *factors]
         if not set(used) <= have:
             raise FileProblem("One of the chosen columns is not in the file.")
         if len(set(used)) != len(used):
@@ -128,7 +131,8 @@ def build(path: Path, *, date_col: str, date_format: str, amount: str, count: st
             raise FileProblem("Choose up to 3 category columns and up to 5 outside factors.")
         dims = {f"g{i}": g for i, g in enumerate(groups)}
         sel = [f"{_date(date_col, date_format)} AS d", f"{_money(amount)} AS amt",
-               (f"TRY_CAST({_money(count)} AS BIGINT)" if count else "1") + " AS cnt"]
+               (f"TRY_CAST({_money(count)} AS BIGINT)" if count else "1") + " AS cnt",
+               (f"coalesce({_money(fee)}, 0)" if fee else "0") + " AS fee"]
         sel += [f"coalesce(nullif(left(trim({_q(g)}), 60), ''), '(blank)') AS {k}" for k, g in dims.items()]
         db.execute(f"CREATE TABLE u AS SELECT {', '.join(sel)} FROM t")
         total, bad = db.execute("SELECT count(*), count(*) FILTER (d IS NULL OR amt IS NULL OR cnt IS NULL) FROM u").fetchone()
@@ -140,7 +144,7 @@ def build(path: Path, *, date_col: str, date_format: str, amount: str, count: st
             if len(top) > TOP_GROUPS:
                 db.execute(f"UPDATE u SET {k}='All others' WHERE NOT list_contains(?, {k})", [top[:TOP_GROUPS]])
         keys = "".join(f", {k}" for k in dims)
-        rows = db.execute(f"SELECT d AS date{keys}, CAST(sum(cnt) AS BIGINT) AS n, CAST(sum(round(amt*100)) AS BIGINT) AS cents FROM u GROUP BY ALL").df()
+        rows = db.execute(f"SELECT d AS date{keys}, CAST(sum(cnt) AS BIGINT) AS n, CAST(sum(round(amt*100)) AS BIGINT) AS cents, CAST(sum(round(fee*100)) AS BIGINT) AS fee FROM u GROUP BY ALL").df()
         rows = rows.rename(columns=dims)
         if not groups:
             rows["all"] = "Everything"
@@ -150,7 +154,7 @@ def build(path: Path, *, date_col: str, date_format: str, amount: str, count: st
             drv[f] = x.set_index(pd.to_datetime(x["d"]))["v"].sort_index()
     finally:
         db.close()
-    ds = Dataset(rows, groups or ["all"], drv, name=name, unit="item" if count else "row")
+    ds = Dataset(rows, groups or ["all"], drv, name=name, unit="item" if count else "row", fee_name=fee or "")
     return ds, {"skipped_rows": bad, "rows": total}
 
 
@@ -172,7 +176,7 @@ def save(ds: Dataset, folder: Path) -> None:
     ds.rows.to_csv(folder / "rows.csv", index=False)
     if len(ds.drivers.columns):
         ds.drivers.rename_axis("date").to_csv(folder / "drivers.csv")
-    (folder / "meta.json").write_text(json.dumps({"dims": ds.dims, "name": ds.name, "unit": ds.unit, "note": ds.note}), encoding="utf-8")
+    (folder / "meta.json").write_text(json.dumps({"dims": ds.dims, "name": ds.name, "unit": ds.unit, "note": ds.note, "fee_name": ds.fee_name}), encoding="utf-8")
 
 
 def load(folder: Path) -> Dataset:
@@ -180,4 +184,4 @@ def load(folder: Path) -> Dataset:
     rows = pd.read_csv(folder / "rows.csv", dtype={d: str for d in m["dims"]}, keep_default_na=False)
     p = folder / "drivers.csv"
     drv = pd.read_csv(p, index_col="date", parse_dates=True) if p.exists() else pd.DataFrame()
-    return Dataset(rows, m["dims"], drv, name=m["name"], unit=m["unit"], note=m["note"])
+    return Dataset(rows, m["dims"], drv, name=m["name"], unit=m["unit"], note=m["note"], fee_name=m.get("fee_name", ""))

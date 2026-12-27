@@ -31,7 +31,7 @@ npm --prefix web run build
 uv run uvicorn evidrant.api:create_app --factory --port 8000
 ```
 
-Open http://localhost:8000 and choose **Try the example**. Without a key, fixed rules investigate instead of AI, and the app says so.
+Open http://localhost:8000 and choose **See a real example**. Without a key, fixed rules investigate instead of AI, and the app says so.
 
 To use AI agents, create a file named `.env` in this folder with your [OpenAI API key](https://platform.openai.com/api-keys), then restart the server. Git ignores this file.
 
@@ -56,24 +56,45 @@ uv run pytest
 
 The tests cover exact totals in any order, resuming after a crash, service faults, tool permissions, hostile text in files, and broken CSVs.
 
+## A real answer: New York taxis
+
+Why did yellow taxi revenue rise by **$9,466,739 (11.8%)** between January 2024 and January 2025? This uses 6.3 million real trips from public city records, investigated by the fixed-rule agents:
+
+| Cause | Amount | Confidence |
+|---|---:|---|
+| More trips booked as Flex Fare, through apps | +$9,439,888 | We found where, not why |
+| Average price fell for Flex Fare trips | -$1,583,560 | Backed by evidence |
+| New Manhattan congestion fee | +$1,544,266 | Backed by evidence |
+| Different calendar days | +$815,610 | Backed by evidence |
+| Could not explain | -$749,465 | |
+
+**What we checked it against**
+- The fee appears on most trips from 5 January 2025, the start date in the [city's data dictionary](https://www.nyc.gov/assets/tlc/downloads/pdf/data_dictionary_trip_records_yellow.pdf). It averages $0.75, the rate the MTA publishes for yellow taxis. The records also show it on 401 trips dated 4 January.
+- The trips add up to $1,684,862 in fees. Evidrant shows $1,544,266, because it shares the overlap between "a new fee" and "more trips" fairly between both.
+- Flex Fare trips rose from 140,162 to 540,149 in the raw files. The data does not say whether they were new customers, or trips that were booked or recorded differently before.
+
+**Cleaning:** we left out trips at $0 or less, trips above $1,000, and trips dated outside their month. One trip was recorded at $863,380. Counts are in [data/taxi/cleaning.json](data/taxi/cleaning.json). To rebuild from the original files: `python -m bench.get_taxi`, then `python -m bench.build_taxi`.
+
 ## Measured results
 
-Real data has no known right answer, so we planted causes in made-up data. Reproduce with `python -m bench.planted --seeds 20 --first 100 --name rules`. Every run is saved in [bench/results/rules.json](bench/results/rules.json).
+Real data has no complete answer key, so we also planted causes in made-up data. Reproduce with `python -m bench.planted --seeds 20 --first 200 --name rules`. Every run is saved in [bench/results/rules.json](bench/results/rules.json).
 
 These results use the **fixed-rule agents, not AI**, on 40 datasets that were not used for tuning.
 
 | | Evidrant | Same system, agents take turns |
 |---|---:|---:|
 | Totals exact | 40 of 40 | 40 of 40 |
-| Planted causes found | 99 of 100 | 97 of 100 |
-| Average error in amounts | 4.1% | 6.8% |
-| Agent turns needed | 297 | 384 |
-| Wrong causes accepted | 20 | 30 |
-| Wrong causes called "backed by evidence" | 0 | 1 |
+| Planted causes found | 100 of 100 | 100 of 100 |
+| Average error in amounts | 4.0% | 4.0% |
+| Agent turns needed | 250 | 390 |
+| Wrong causes accepted | 2 | 7 |
+| Wrong causes called "backed by evidence" | 0 | 0 |
 
-**With AI agents:** one real run on the example, saved in [recordings/practice-shop.json](recordings/practice-shop.json), used OpenAI's `gpt-6.2-sol`. It found all five planted causes, with an average error of 2.9% in the amounts, accepted no wrong cause, and cost $0.04. This is a single run, so it does not show how often AI does this well.
+Letting the unexplained part choose the next agent did not make the amounts more accurate here. It needed 36% fewer turns and accepted fewer wrong causes.
 
-**Where it falls short:** in the fixed-rule test above, it still accepted 20 wrong causes in 40 datasets, all of them labelled "we found where, not why". The made-up data is also simpler than a real business.
+**With AI agents:** one real run on the made-up practice shop, saved in [recordings/practice-shop.json](recordings/practice-shop.json), used OpenAI's `gpt-6.2-sol`. It found all five planted causes, with an average error of 2.9% in the amounts, accepted no wrong cause, and cost $0.04. It was recorded before we made the Skeptic stricter. This is a single run, so it does not show how often AI does this well.
+
+**Where it falls short:** the made-up data is simpler than a real business, so expect more mistakes on real data.
 
 ## Limits
 

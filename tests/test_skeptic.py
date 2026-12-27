@@ -42,3 +42,9 @@ def test_ordinary_months_produce_few_causes():
     from bench.planted import one
     rows = [one((s, "nothing", "remainder", False)) for s in range(4)]
     assert sum(len(r["false"]) for r in rows) <= 4 and not any("supported" in f for r in rows for f in r["false"])
+
+
+def test_chance_matches_the_t_table_and_counts_the_search():
+    from evidrant.skeptic import chance
+    assert chance(2.228, [1.0] * 10, 1) == pytest.approx(0.05, abs=0.001)      # published t value for 10 degrees of freedom
+    assert chance(2.228, [1.0] * 10, 4) == pytest.approx(0.20, abs=0.004)

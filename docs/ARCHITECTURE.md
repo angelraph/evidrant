@@ -27,9 +27,10 @@
 ## Evidence checks
 
 - **Outside factors** must predict days they were not trained on, keep the same direction in six splits, and beat the same factor with its dates shifted. The second period is never used for learning.
-- **Price and activity moves** are compared with back-to-back stretches of the same length elsewhere in the history. Ordinary moves are rejected.
+- **Price and activity moves** are compared with back-to-back stretches of the same length elsewhere in the history. Ordinary moves are rejected. The more groups an agent could have picked from, the more unusual a move must be.
 - **Unusual days** are judged after allowing for known outside factors.
-- A claim must shrink its own gap, not only the net total, which can cancel by luck.
+- A cause inferred from the gap must shrink that gap, not only the net total. Recorded facts and factors proven on other days may enlarge it, because real causes can pull in opposite directions.
+- **Recorded fees** are read from their own column. Only the fee itself is counted, not customers who changed their plans because of it.
 
 ## When things go wrong
 

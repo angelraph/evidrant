@@ -25,8 +25,17 @@ from .engine import Engine, report
 from .events import Store
 from .practice import A, B, practice
 
+EXAMPLES = {"practice", "taxi"}
+
 log = logging.getLogger("evidrant")
 ROOT = Path(__file__).resolve().parent.parent
+TAXI = (Period(date(2024, 1, 1), date(2024, 1, 31)), Period(date(2025, 1, 1), date(2025, 1, 31)))
+
+
+def example(name: str):
+    if name == "taxi":
+        return intake.load(ROOT / "data" / "taxi"), *TAXI
+    return practice(), A, B
 
 
 class Settings:
@@ -57,7 +66,7 @@ class Runner:
         c = self.cache.get(run)
         if c is None:
             k = self.store.config(run)
-            ds = practice() if k["source"] == "practice" else intake.load(self.cfg.var / "data" / k["source"])
+            ds = example(k["source"])[0] if k["source"] in EXAMPLES else intake.load(self.cfg.var / "data" / k["source"])
             c = Comparison(ds, *(Period(*map(date.fromisoformat, k[p])) for p in "ab"))
             while len(self.cache) >= 20:
                 self.cache.pop(next(iter(self.cache)))
@@ -111,7 +120,7 @@ class Runner:
         k = self.store.config(run)
         self.store.delete_run(run)
         self.cache.pop(run, None)
-        if k and k["source"] != "practice":
+        if k and k["source"] not in EXAMPLES:
             shutil.rmtree(self.cfg.var / "data" / k["source"], ignore_errors=True)
 
 
@@ -121,6 +130,7 @@ class Columns(BaseModel):
     date_format: str
     amount: str
     count: str | None = None
+    fee: str | None = None
     groups: list[str] = Field(default_factory=list, max_length=3)
     factors: list[str] = Field(default_factory=list, max_length=5)
 
@@ -216,7 +226,7 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
         path = cfg.var / "uploads" / f"{_id(uid)}.csv"
         if not path.exists():
             raise HTTPException(404, "This upload has expired. Please add the file again.")
-        ds, info = intake.build(path, date_col=c.date, date_format=c.date_format, amount=c.amount, count=c.count, groups=c.groups, factors=c.factors)
+        ds, info = intake.build(path, date_col=c.date, date_format=c.date_format, amount=c.amount, count=c.count, fee=c.fee, groups=c.groups, factors=c.factors)
         did = uuid.uuid4().hex
         intake.save(ds, cfg.var / "data" / did)
         return {"source": did, **info, "periods": intake.suggest_periods(ds), "days": int(ds.rows["date"].nunique())}
@@ -228,8 +238,8 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
 
     @app.post("/api/runs", status_code=201)
     def start(req: Request, n: NewRun):
-        if n.source == "practice":
-            ds, a, b = practice(), A, B
+        if n.source in EXAMPLES:
+            ds, a, b = example(n.source)
         else:
             folder = cfg.var / "data" / _id(n.source)
             if not folder.exists():
@@ -238,7 +248,7 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
                 raise HTTPException(422, "Choose both periods.")
             ds = intake.load(folder)
         try:
-            if n.source != "practice":
+            if n.source not in EXAMPLES:
                 a, b = Period(*n.a), Period(*n.b)
             if max(len(a.days), len(b.days)) > 400:
                 raise ValueError("Each period can be up to 400 days long.")
@@ -247,7 +257,7 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
             raise HTTPException(422, str(e)) from None
         limit(req, "run", cfg.per_hour)
         run = uuid.uuid4().hex
-        r.store.create(run, {"source": n.source if n.source == "practice" else _id(n.source), "name": ds.name, "note": ds.note, "ai": n.ai,
+        r.store.create(run, {"source": n.source if n.source in EXAMPLES else _id(n.source), "name": ds.name, "note": ds.note, "ai": n.ai,
                              "a": [str(a.start), str(a.end)], "b": [str(b.start), str(b.end)]})
         r.cache[run] = c
         try:

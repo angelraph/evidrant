@@ -5,9 +5,9 @@ export default function Start({ status }: { status: Status | null }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const [saved, setSaved] = useState<Saved[]>([]);
   useEffect(() => { call<Saved[]>("/recordings").then(setSaved).catch(() => {}); }, []);
-  const example = async () => {
+  const example = async (source: string) => {
     setBusy(true); setErr("");
-    try { location.hash = "/run/" + (await post<{ id: string }>("/runs", { source: "practice" })).id; }
+    try { location.hash = "/run/" + (await post<{ id: string }>("/runs", { source })).id; }
     catch (e) { setErr((e as Error).message); setBusy(false); }
   };
   return <>
@@ -16,10 +16,11 @@ export default function Start({ status }: { status: Status | null }) {
         <h1 tabIndex={-1}>Your number moved. Find out why.</h1>
         <p className="lead">Evidrant's agents trace a change in sales to its causes. Every dollar is accounted for, including the part nobody can explain.</p>
         <div className="actions">
-          <button className="button" onClick={example} disabled={busy}>{busy ? "Starting…" : "Try the example"}</button>
+          <button className="button" onClick={() => example("taxi")} disabled={busy}>{busy ? "Starting…" : "See a real example"}</button>
           <a className="button quiet" href="#/setup">Use my data</a>
         </div>
-        <p className="small">No account needed. The example uses made-up shop data.</p>
+        <p className="small">No account needed. The example asks why New York taxi revenue rose between January 2024 and January 2025, using 6.3 million real trips.</p>
+        <p className="small">Want a test with known answers? <button className="link" onClick={() => example("practice")} disabled={busy}>Try the made-up practice shop</button></p>
         {err && <p className="error" role="alert">{err}</p>}
         {status && !status.ai && <p className="notice">AI agents are {status.ai_configured ? "resting because today's spending limit was reached" : "switched off on this server"}. Investigations use fixed rules instead, and every check still runs.</p>}
       </div>

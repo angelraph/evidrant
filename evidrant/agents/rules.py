@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from ..claims import (CalendarClaim, DriverClaim, EntryExitClaim, EventClaim, MissingDaysClaim, PriceClaim, VolumeClaim)
+from ..claims import (CalendarClaim, ChargeClaim, DriverClaim, EntryExitClaim, EventClaim, MissingDaysClaim, PriceClaim, VolumeClaim)
 from ..skeptic import ODD_DAY
 from . import tools
 from .base import Brief, Finding
@@ -49,7 +49,13 @@ class RuleTeam:
         return [(d, x) for _, _, d, x in sorted(spots, key=lambda s: (-s[0], -s[1]))]
 
     def price(self, b):
-        out = [PriceClaim(title=f"Average price {'rose' if x['change'] > 0 else 'fell'} for {x['value']}", reason="Largest unexplained price gap.", mode="flat", where={d: x["value"]})
+        out = []
+        f = tools.recorded_fee(b)
+        if f["fee"] and f["average_per_item_before"] != f["average_per_item_after"]:
+            up = f["average_per_item_after"] > f["average_per_item_before"]
+            out.append(ChargeClaim(title=f"{'Higher' if f['average_per_item_before'] else 'New'} fee: {f['fee']}" if up else f"Lower fee: {f['fee']}",
+                                   reason="The records list this fee separately."))
+        out += [PriceClaim(title=f"Average price {'rose' if x['change'] > 0 else 'fell'} for {x['value']}", reason="Largest unexplained price gap.", mode="flat", where={d: x["value"]})
                for d, x in self._spots(b, tools.price_table)]
         return out + [PriceClaim(title="Average price changed overall", reason="Price gap spread everywhere.", mode="percent")]
 

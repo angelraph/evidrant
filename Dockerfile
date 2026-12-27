@@ -13,6 +13,7 @@ COPY evidrant/ evidrant/
 RUN uv sync --frozen --no-dev
 COPY --from=web /web/dist web/dist
 COPY recordings/ recordings/
+COPY data/taxi/ data/taxi/
 RUN mkdir -p var && chown app var
 USER app
 ENV PATH="/app/.venv/bin:$PATH" PORT=8000

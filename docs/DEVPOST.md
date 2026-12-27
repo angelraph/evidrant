@@ -13,12 +13,12 @@ Pick two periods, or upload a CSV. Specialist agents look for causes, a Skeptic 
 Python, FastAPI, DuckDB, SQLite, React and OpenAI's GPT-6.2 Sol. We wrote our own agent loop, because the unexplained remainder decides who works next and when to stop. Agents submit typed claims, never amounts.
 
 ## Challenges
-Our first checks were too easy. In an ordinary month, the system "found" unusual days and a tiny price dip. We made the Skeptic stricter, then measured it on datasets we had not used for tuning.
+Real data showed us our mistakes. Our Skeptic first rejected New York's new congestion fee, because other prices fell at the same time. It also accepted too many coincidences: search enough groups and something always looks unusual. We fixed both, then measured again on datasets we had not used for tuning.
 
 ## What we are proud of
-In 40 made-up datasets using fixed-rule agents, it found 99 of 100 planted causes and called no wrong cause proven. It still accepted 20 wrong causes, all labelled "we found where, not why".
+It explains a real $9.5 million rise in New York taxi revenue, using 6.3 million trips, and finds the new congestion fee. In 40 made-up datasets using fixed-rule agents, it found all 100 planted causes and accepted 2 wrong ones, neither called proven.
 
-In one real run with OpenAI agents, it found all five planted causes for $0.04, with an average error of 2.9% in the amounts. That is a single run, not an average.
+In one real run with OpenAI agents, it found all five causes planted in our practice shop for $0.04, with an average error of 2.9% in the amounts. That is a single run, not an average.
 
 ## What we learned
 Adding up is not the same as being right. A breakdown can match the total exactly and still name the wrong cause.

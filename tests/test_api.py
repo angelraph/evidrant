@@ -110,3 +110,22 @@ def test_run_interrupted_by_a_restart_is_finished_later(tmp_path):
     r.store.append("ab" * 16, "started", {"before": 1, "after": 2, "change": 1})
     with TestClient(app(tmp_path)) as c:
         assert finish(c, "ab" * 16)["report"]["causes"]
+
+
+def test_a_fee_column_in_a_customers_file_is_found(web):
+    rows = ["date,store,amount,delivery_fee"]
+    import datetime as dt
+    for i in range(150):
+        d, fee = dt.date(2026, 1, 1) + dt.timedelta(i), 3 if i >= 120 else 0
+        rows += [f"{d},{s},{20 + (i * 7 + k) % 5 + fee},{fee}" for s in ("North", "South") for k in range(6)]
+    up = web.post("/api/uploads", files={"file": ("x.csv", "\n".join(rows).encode())}).json()
+    assert up["suggest"]["fee"] == "delivery_fee"
+    src = web.post(f"/api/uploads/{up['id']}/columns", json=up["suggest"]).json()["source"]
+    run = web.post("/api/runs", json={"source": src, "a": ["2026-04-01", "2026-04-30"], "b": ["2026-05-01", "2026-05-30"]}).json()["id"]
+    got = {c["key"]: c["cents"] for c in finish(web, run)["report"]["causes"]}
+    assert got["charge"] == 30 * 12 * 300
+
+
+def test_real_example_runs(web):
+    r = finish(web, web.post("/api/runs", json={"source": "taxi"}).json()["id"])["report"]
+    assert r["change"] == 946673905 and "charge" in [c["key"] for c in r["causes"]]

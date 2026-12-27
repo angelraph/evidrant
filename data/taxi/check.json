@@ -1,0 +1,89 @@
+{
+ "what": "The city's congestion fee in January 2025, summed from the trips",
+ "rows": [
+  {
+   "area": "Airport trips",
+   "payment": "Card",
+   "trips": 221263,
+   "trips_with_fee": 105746,
+   "fee_cents": 7930950
+  },
+  {
+   "area": "Airport trips",
+   "payment": "Cash",
+   "trips": 43337,
+   "trips_with_fee": 11434,
+   "fee_cents": 857550
+  },
+  {
+   "area": "Airport trips",
+   "payment": "Flex Fare (app)",
+   "trips": 7161,
+   "trips_with_fee": 3522,
+   "fee_cents": 264150
+  },
+  {
+   "area": "Airport trips",
+   "payment": "Other",
+   "trips": 9805,
+   "trips_with_fee": 2144,
+   "fee_cents": 160800
+  },
+  {
+   "area": "Everywhere else",
+   "payment": "Card",
+   "trips": 563583,
+   "trips_with_fee": 54141,
+   "fee_cents": 4060575
+  },
+  {
+   "area": "Everywhere else",
+   "payment": "Cash",
+   "trips": 96191,
+   "trips_with_fee": 8356,
+   "fee_cents": 626700
+  },
+  {
+   "area": "Everywhere else",
+   "payment": "Flex Fare (app)",
+   "trips": 135025,
+   "trips_with_fee": 7892,
+   "fee_cents": 591900
+  },
+  {
+   "area": "Everywhere else",
+   "payment": "Other",
+   "trips": 11773,
+   "trips_with_fee": 959,
+   "fee_cents": 71925
+  },
+  {
+   "area": "Manhattan below 60th St",
+   "payment": "Card",
+   "trips": 1659438,
+   "trips_with_fee": 1454499,
+   "fee_cents": 109087425
+  },
+  {
+   "area": "Manhattan below 60th St",
+   "payment": "Cash",
+   "trips": 236742,
+   "trips_with_fee": 194438,
+   "fee_cents": 14582850
+  },
+  {
+   "area": "Manhattan below 60th St",
+   "payment": "Flex Fare (app)",
+   "trips": 394495,
+   "trips_with_fee": 375911,
+   "fee_cents": 28193325
+  },
+  {
+   "area": "Manhattan below 60th St",
+   "payment": "Other",
+   "trips": 32792,
+   "trips_with_fee": 27441,
+   "fee_cents": 2058075
+  }
+ ]
+}

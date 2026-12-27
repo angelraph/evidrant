@@ -38,6 +38,17 @@ def price_table(b: Brief, column: str) -> list[dict]:
     return out
 
 
+def recorded_fee(b: Brief) -> dict:
+    c = b.cmp
+    if not c.ds.fee_name:
+        return {"fee": None, "note": "This data records no separate fee."}
+    rows = c.ds.rows
+    avg = lambda p: round(float(rows.loc[rows["date"].isin(p.days), "fee"].sum() / rows.loc[rows["date"].isin(p.days), "n"].sum()) / 100, 3)
+    first = rows.loc[rows["fee"] > 0, "date"].min()
+    return {"fee": _clip(c.ds.fee_name), "average_per_item_before": avg(c.a), "average_per_item_after": avg(c.b),
+            "first_seen": None if pd.isna(first) else str(first.date())}
+
+
 def activity_table(b: Brief, column: str) -> list[dict]:
     c = b.cmp
     return [{"value": _clip(v), "per_day_before": round(float(c.n_a[m].sum() / c.obs_a.sum()), 1),
@@ -80,14 +91,15 @@ def odd_days(b: Brief) -> list[dict]:
 
 TOOLS = {
     "price_table": (price_table, "Average amount per item before and after, for each value of one column.", COLUMN),
+    "recorded_fee": (recorded_fee, "A fee the records list separately and that is included in the amount, before and after.", NOTHING),
     "activity_table": (activity_table, "Items per day before and after, for each value of one column.", COLUMN),
     "one_sided_groups": (one_sided_groups, "Groups that exist in only one of the two periods.", NOTHING),
     "outside_factors": (outside_factors, "Outside factors with their averages and their link with activity on other days.", NOTHING),
     "coverage": (coverage, "Days with no records at all in each period.", NOTHING),
     "odd_days": (odd_days, "The most unusual days compared with a typical same weekday.", NOTHING),
 }
-SCOPE = {"price": ["price_table"], "demand": ["outside_factors"], "mix": ["activity_table", "one_sided_groups"], "quality": ["coverage", "odd_days"]}
-KINDS = {"price": ["price"], "demand": ["driver"], "mix": ["volume", "entry_exit"], "quality": ["missing_days", "event"], "calendar": ["calendar"]}
+SCOPE = {"price": ["price_table", "recorded_fee"], "demand": ["outside_factors"], "mix": ["activity_table", "one_sided_groups"], "quality": ["coverage", "odd_days"]}
+KINDS = {"price": ["price", "charge"], "demand": ["driver"], "mix": ["volume", "entry_exit"], "quality": ["missing_days", "event"], "calendar": ["calendar"]}
 
 
 def run_tool(b: Brief, name: str, args: dict):

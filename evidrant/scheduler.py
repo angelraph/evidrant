@@ -11,7 +11,7 @@ from .ledger import MAX_CLAIMS, Settlement
 
 AGENTS = ("calendar", "quality", "price", "demand", "mix")
 WORTH_CHASING = 0.05   # of the total change
-MAX_ROUNDS = 12
+MAX_ROUNDS = 16
 
 
 @dataclass

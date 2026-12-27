@@ -18,4 +18,7 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 
 **Methods:** Shapley values (Lloyd Shapley, 1953) and placebo tests are established methods that we apply. We did not invent them.
 
-**Data:** the example data is made up by `evidrant/practice.py`. No customer data is included.
+**Data**
+- [New York City TLC yellow taxi trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), October 2023 to March 2025, summarised into daily totals. The city makes no promise that the records are accurate. This project is not endorsed by the City of New York.
+- [Weather data by Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We use daily precipitation, snowfall and average temperature, unchanged.
+- The practice shop is made up by `evidrant/practice.py`. No customer data is included.

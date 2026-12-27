@@ -57,6 +57,14 @@ class PriceClaim(_Claim):
         return "price:" + filter_key(self.where)
 
 
+class ChargeClaim(_Claim):
+    """A fee or surcharge that the data records on its own, included in the amount."""
+    kind: Literal["charge"] = "charge"
+
+    def key(self) -> str:
+        return "charge"
+
+
 class VolumeClaim(_Claim):
     kind: Literal["volume"] = "volume"
     where: Filter = Field(default_factory=dict)
@@ -73,7 +81,7 @@ class EntryExitClaim(_Claim):
 
 
 Claim = Annotated[
-    Union[CalendarClaim, MissingDaysClaim, EventClaim, DriverClaim, PriceClaim, VolumeClaim, EntryExitClaim],
+    Union[CalendarClaim, MissingDaysClaim, EventClaim, DriverClaim, PriceClaim, ChargeClaim, VolumeClaim, EntryExitClaim],
     Field(discriminator="kind"),
 ]
 CLAIM = TypeAdapter(Claim)

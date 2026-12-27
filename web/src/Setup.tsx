@@ -5,7 +5,7 @@ const COUNTS = "Each row is one sale";
 export default function Setup({ status }: { status: Status | null }) {
   const [up, setUp] = useState<Upload | null>(null), [built, setBuilt] = useState<Built | null>(null);
   const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [drag, setDrag] = useState(false);
-  const [c, setC] = useState({ date: "", date_format: "", amount: "", count: "", groups: [] as string[], factors: [] as string[] });
+  const [c, setC] = useState({ date: "", date_format: "", amount: "", count: "", fee: "", groups: [] as string[], factors: [] as string[] });
   const [p, setP] = useState({ a0: "", a1: "", b0: "", b1: "" }), [ai, setAi] = useState(true);
   const step = built ? 3 : up ? 2 : 1;
 
@@ -14,10 +14,10 @@ export default function Setup({ status }: { status: Status | null }) {
     if (status && file.size > status.max_mb * 1048576) throw new Error(`Files can be up to ${status.max_mb} MB.`);
     const f = new FormData(); f.append("file", file);
     const u = await call<Upload>("/uploads", { method: "POST", body: f });
-    setC({ ...u.suggest, count: u.suggest.count ?? "", factors: [] }); setUp(u);
+    setC({ ...u.suggest, count: u.suggest.count ?? "", fee: u.suggest.fee ?? "", factors: [] }); setUp(u);
   });
   const columns = (e: FormEvent) => { e.preventDefault(); act("Preparing your data…", async () => {
-    const b = await post<Built>(`/uploads/${up!.id}/columns`, { ...c, count: c.count || null });
+    const b = await post<Built>(`/uploads/${up!.id}/columns`, { ...c, count: c.count || null, fee: c.fee || null });
     const { a, b: q } = b.periods; setP({ a0: a[0], a1: a[1], b0: q[0], b1: q[1] }); setBuilt(b);
   }); };
   const start = (e: FormEvent) => { e.preventDefault(); act("Starting…", async () => {
@@ -30,7 +30,7 @@ export default function Setup({ status }: { status: Status | null }) {
   const dates = up?.columns.filter(x => Object.keys(x.dates).length) ?? [], nums = up?.columns.filter(x => x.number) ?? [];
   const fmts = Object.keys(dates.find(x => x.name === c.date)?.dates ?? {});
   const groups = up?.columns.filter(x => !Object.keys(x.dates).length && x.distinct >= 2 && x.distinct <= 200 && x.name !== c.amount && x.name !== c.count && !x.number) ?? [];
-  const facts = nums.filter(x => x.name !== c.amount && x.name !== c.count);
+  const facts = nums.filter(x => x.name !== c.amount && x.name !== c.count && x.name !== c.fee);
 
   return <section className="narrow">
     <p className="small">Step {step} of 3</p>
@@ -61,6 +61,7 @@ export default function Setup({ status }: { status: Status | null }) {
         <Pick id="fmt" label="Date is written as" value={c.date_format} set={v => setC({ ...c, date_format: v })} options={fmts} show={f => up.formats[f]} />
         <Pick id="amount" label="Amount" value={c.amount} set={v => setC({ ...c, amount: v })} options={nums.map(x => x.name)} />
         <Pick id="count" label="Number of sales" value={c.count} set={v => setC({ ...c, count: v })} options={["", ...nums.map(x => x.name).filter(x => x !== c.amount)]} show={v => v || COUNTS} />
+        <Pick id="fee" label="Fee included in the amount (optional)" value={c.fee} set={v => setC({ ...c, fee: v, factors: c.factors.filter(x => x !== v) })} options={["", ...nums.map(x => x.name).filter(x => x !== c.amount && x !== c.count)]} show={v => v || "No separate fee"} />
       </div>
       {up.date_is_ambiguous && <p className="notice">Your dates could be read two ways. With this choice, the file runs from {(dates.find(x => x.name === c.date)?.dates[c.date_format] ?? []).map(day).join(" to ")}. Please check that this is right.</p>}
       {groups.length > 0 && <fieldset><legend>Categories to look into (up to 3)</legend>{groups.map(g =>

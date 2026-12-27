@@ -1,0 +1,1 @@
+{"dims": ["area", "payment"], "name": "New York yellow taxis", "unit": "trip", "note": "Real trips: yellow taxis in New York City, from public city records. Amounts are what passengers were charged, without cash tips. Trips at $0 or less, or above $1,000, are left out. Weather data by Open-Meteo.com (CC BY 4.0).", "fee_name": "Manhattan congestion fee"}
