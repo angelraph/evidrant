@@ -5,11 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir build --logLevel warn && node prerender.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.0",
-    "@fontsource/libre-caslon-text": "^6.0.0",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

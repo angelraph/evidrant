@@ -1,6 +1,8 @@
-# Evidrant
+<img src="web/public/logo.svg" alt="Evidrant" width="300">
 
-**Your number moved. Find out why, down to the last cent.**
+**Your number moved. See where every cent went.**
+
+Live site: https://evidrant.vercel.app
 
 When sales change, several causes usually overlap: the calendar, prices, weather, a closed shop. Most explanations count some of it twice, or quietly leave a gap. Evidrant sends a team of agents to investigate and returns a breakdown that always adds up, including an honest "we could not explain this part".
 
@@ -31,9 +33,9 @@ npm --prefix web run build
 uv run uvicorn evidrant.api:create_app --factory --port 8000
 ```
 
-Open http://localhost:8000 and choose **See a real example**. Without a key, fixed rules investigate instead of AI, and the app says so.
+Open http://localhost:8000 and pick two months under **Watch it investigate**. Without a key, fixed rules investigate instead of AI, and the app says so.
 
-To use AI agents, create a file named `.env` in this folder with your [OpenAI API key](https://platform.openai.com/api-keys), then restart the server. Git ignores this file.
+To use AI agents, create a file named `.env` in this folder with your [OpenAI API key](https://platform.openai.com/api-keys), then restart the server. Git and Vercel ignore this file.
 
 ```
 OPENAI_API_KEY=your-key-here
@@ -46,9 +48,13 @@ OPENAI_API_KEY=your-key-here
 | `EVIDRANT_RUN_USD` | `0.15` | An investigation starts no new round after spending this much |
 | `EVIDRANT_DAY_USD` | `0.50` | No new AI investigation starts if it could pass this daily amount |
 | `EVIDRANT_TOTAL_USD` | `2` | The same, over the whole life of the database |
-| `EVIDRANT_AI_CODE` | none | When set, AI only runs for visitors who open `/#/judge/<code>`. Everyone else gets fixed rules |
-| `EVIDRANT_RUNS_PER_HOUR` | `10` | Investigations per visitor per hour |
-| `EVIDRANT_KEEP_HOURS` | `24` | When data and investigations are deleted |
+| `EVIDRANT_AI_CODE` | none | When set, AI only runs for visitors who open `/judge#<code>`. Everyone else gets fixed rules. On Vercel, AI stays off without it |
+| `EVIDRANT_RUNS_PER_HOUR` | `120` | Investigations per visitor per hour |
+| `EVIDRANT_AI_RUNS_PER_HOUR` | `10` | AI investigations per visitor per hour |
+| `EVIDRANT_TRUST_PROXY` | none | Set to `1` only behind Cloudflare, to read the visitor's address from its header |
+| `EVIDRANT_SALT` | random | Scrambles visitor addresses. Set a fixed value if you run several servers |
+
+To put it online, run `vercel deploy --prod`. The settings are in `vercel.json`. A `Dockerfile` is also included, but we have not tested it.
 
 ## Test it
 
@@ -56,7 +62,7 @@ OPENAI_API_KEY=your-key-here
 uv run pytest
 ```
 
-The tests cover exact totals in any order, resuming after a crash, service faults, tool permissions, hostile text in files, and broken CSVs.
+The tests cover exact totals in any order, resuming after an interruption, service faults, tool permissions, hostile text in files, and broken CSVs.
 
 ## A real answer: New York taxis
 
@@ -94,7 +100,9 @@ These results use the **fixed-rule agents, not AI**, on 40 datasets that were no
 
 Letting the unexplained part choose the next agent did not make the amounts more accurate here. It needed 36% fewer turns and accepted fewer wrong causes.
 
-**With AI agents:** one real run on the made-up practice shop, saved in [recordings/practice-shop.json](recordings/practice-shop.json), used OpenAI's `gpt-6.2-sol`. It found all five planted causes, with an average error of 2.9% in the amounts, accepted no wrong cause, and cost $0.04. It was recorded before we made the Skeptic stricter. This is a single run, so it does not show how often AI does this well.
+**With AI agents, real data:** one run on the taxi question, saved in [recordings/new-york-taxis.json](recordings/new-york-taxis.json), cost $0.058 and took 55 seconds. It found the congestion fee (+$1,534,748) and the rise in Flex Fare trips (+$9,385,435), and left $457,786 unexplained.
+
+**With AI agents, made-up data:** one run on the practice shop, saved in [recordings/practice-shop.json](recordings/practice-shop.json), used OpenAI's `gpt-6.2-sol`. It found all five planted causes, with an average error of 2.9% in the amounts, accepted no wrong cause, and cost $0.04. It was recorded before we made the Skeptic stricter. Two single runs do not show how often AI does this well.
 
 **Where it falls short:** the made-up data is simpler than a real business, so expect more mistakes on real data.
 
@@ -103,6 +111,6 @@ Letting the unexplained part choose the next agent did not make the amounts more
 - It cannot find a cause that left no trace in the data.
 - "Backed by evidence" means a cause passed our checks. It is not proof.
 - Learning an outside factor needs at least 56 days of history outside the second period.
-- On Render's free plan, storage is lost on restart, so unfinished investigations are lost too. Resuming after a restart needs a persistent disk.
+- On Vercel, a file must be under 4.5 MB after the browser compresses it, and spending counters restart when the server does. That is why paid AI also needs a private code there.
 
 Credits: [CREDITS.md](CREDITS.md)

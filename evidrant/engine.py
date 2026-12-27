@@ -1,7 +1,8 @@
 """Runs an investigation. Every step is saved before the next begins, so any run can be resumed."""
 from __future__ import annotations
 
-from typing import Callable
+from itertools import combinations
+from typing import Callable, Iterator
 
 from .agents.base import AgentFailure, Brief, Team
 from .agents.rules import RuleTeam
@@ -21,16 +22,23 @@ class Engine:
         self.store, self.cmp, self.team, self.max_usd, self.scheduler = store, cmp, team, max_usd, scheduler
         self.backup = RuleTeam()
 
-    def run(self, run: str, should_pause: Callable[[], bool] = lambda: False) -> dict:
+    def steps(self, run: str) -> Iterator[dict]:
+        """Each new step, handed over as soon as it is saved. Starts from whatever the log already holds."""
         log = self.store.events(run)
         if not log:
             c = self.cmp
             log.append(self.store.append(run, "started", {"before": c.total_a, "after": c.total_b, "change": c.delta}))
+            yield log[-1]
         while log[-1]["type"] != "stopped":
-            if should_pause():
-                break
             log.append(self.store.append(run, *self._next(log)))
-        return report(self.cmp, log)
+            yield log[-1]
+
+    def run(self, run: str, should_pause: Callable[[], bool] = lambda: False) -> dict:
+        if not should_pause():
+            for _ in self.steps(run):
+                if should_pause():
+                    break
+        return report(self.cmp, self.store.events(run))
 
     def _next(self, log: list[dict]) -> tuple[str, dict]:
         st, refused = fold(log)
@@ -115,3 +123,15 @@ def report(cmp: Comparison, log: list[dict], removed: frozenset[str] = frozenset
             "supported": total("supported"), "located": total("located"), "unexplained": s.unexplained,
             "stopped": end and (f"You rejected {len(removed)} cause{'s' if len(removed) > 1 else ''}, so more is unexplained or shared differently." if removed else WHY[end["why"]]), "by": by, "usd": round(st.usd, 4), "rounds": st.rounds,
             "removed": sorted(removed)}
+
+
+def variants(cmp: Comparison, log: list[dict]) -> dict[str, dict]:
+    """Every answer the reader can reach by rejecting causes (64 at most), so the page can change instantly."""
+    keys = [c["key"] for c in report(cmp, log)["causes"]]
+    out = {}
+    for n in range(1, len(keys) + 1):
+        for gone in combinations(sorted(keys), n):
+            r = report(cmp, log, frozenset(gone))
+            out["|".join(gone)] = {"cents": {c["key"]: c["cents"] for c in r["causes"]}, "supported": r["supported"], "located": r["located"],
+                                   "unexplained": r["unexplained"], "stopped": r["stopped"]}
+    return out

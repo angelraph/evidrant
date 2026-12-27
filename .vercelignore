@@ -1,0 +1,14 @@
+**/.env
+.env*
+.git
+.venv
+.claude
+.hypothesis
+.pytest_cache
+__pycache__
+var
+data/raw
+web/node_modules
+web/dist
+web/build
+public

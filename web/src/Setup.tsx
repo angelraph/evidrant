@@ -1,30 +1,36 @@
-import { FormEvent, useState } from "react";
-import { Built, call, post, day, Status, Upload } from "./api";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import { Built, current, day, pack, send as post, status as ask, Status, Upload } from "./api";
+import { go, Link } from "./router";
 
 const COUNTS = "Each row is one sale";
-export default function Setup({ status }: { status: Status | null }) {
+export default function Setup() {
+  const [status, setStatus] = useState<Status | null>(null), file = useRef<Blob>(null), [name, setName] = useState(""), moved = useRef(false);
+  useEffect(() => { ask().then(setStatus).catch(() => {}); }, []);
   const [up, setUp] = useState<Upload | null>(null), [built, setBuilt] = useState<Built | null>(null);
   const [busy, setBusy] = useState(""), [err, setErr] = useState(""), [drag, setDrag] = useState(false);
   const [c, setC] = useState({ date: "", date_format: "", amount: "", count: "", fee: "", groups: [] as string[], factors: [] as string[] });
-  const [p, setP] = useState({ a0: "", a1: "", b0: "", b1: "" }), [ai, setAi] = useState(true);
+  const [p, setP] = useState({ a0: "", a1: "", b0: "", b1: "" }), [ai, setAi] = useState(false);
   const step = built ? 3 : up ? 2 : 1;
 
+  useEffect(() => { if (moved.current) document.querySelector<HTMLElement>("h1")?.focus(); moved.current = true; }, [step]);
+
   const act = async (label: string, f: () => Promise<void>) => { setBusy(label); setErr(""); try { await f(); } catch (e) { setErr((e as Error).message); } setBusy(""); };
-  const send = (file?: File) => file && act("Reading your file…", async () => {
-    if (status && file.size > status.max_mb * 1048576) throw new Error(`Files can be up to ${status.max_mb} MB.`);
-    const f = new FormData(); f.append("file", file);
-    const u = await call<Upload>("/uploads", { method: "POST", body: f });
+  const send = (f?: File) => f && act("Reading your file", async () => {
+    if (f.size > (status?.max_mb ?? 25) * 1048576) throw new Error(`Files can be up to ${status?.max_mb ?? 25} MB.`);
+    const small = await pack(f);
+    if (small.size > (status?.max_sent_mb ?? 4) * 1048576) throw new Error("This file is too large to send, even compressed. Try daily totals per category instead.");
+    file.current = small; setName(f.name);
+    const u = await post<Upload>("/api/inspect", { file: small });
     setC({ ...u.suggest, count: u.suggest.count ?? "", fee: u.suggest.fee ?? "", factors: [] }); setUp(u);
   });
-  const columns = (e: FormEvent) => { e.preventDefault(); act("Preparing your data…", async () => {
-    const b = await post<Built>(`/uploads/${up!.id}/columns`, { ...c, count: c.count || null, fee: c.fee || null });
+  const picked = { ...c, count: c.count || null, fee: c.fee || null };
+  const columns = (e: FormEvent) => { e.preventDefault(); act("Preparing your data", async () => {
+    const b = await post<Built>("/api/columns", { file: file.current!, columns: JSON.stringify(picked) });
     const { a, b: q } = b.periods; setP({ a0: a[0], a1: a[1], b0: q[0], b1: q[1] }); setBuilt(b);
   }); };
-  const start = (e: FormEvent) => { e.preventDefault(); act("Starting…", async () => {
-    const r = await post<{ id: string }>("/runs", { source: built!.source, a: [p.a0, p.a1], b: [p.b0, p.b1], ai: ai && !!status?.ai });
-    if (up) call(`/uploads/${up.id}`, { method: "DELETE" }).catch(() => {});
-    location.hash = "/run/" + r.id;
-  }); };
+  const start = (e: FormEvent) => { e.preventDefault();
+    if (p.a1 >= p.b0 && p.b1 >= p.a0) { setErr("The two periods overlap. Please choose dates that do not."); return; }
+    current.start({ source: "file", columns: picked, a: [p.a0, p.a1], b: [p.b0, p.b1], ai: ai && !!status?.ai }, file.current!); go("/run"); };
   const flip = (k: "groups" | "factors", v: string) => setC({ ...c, [k]: c[k].includes(v) ? c[k].filter(x => x !== v) : [...c[k], v] });
 
   const dates = up?.columns.filter(x => Object.keys(x.dates).length) ?? [], nums = up?.columns.filter(x => x.number) ?? [];
@@ -32,8 +38,8 @@ export default function Setup({ status }: { status: Status | null }) {
   const groups = up?.columns.filter(x => !Object.keys(x.dates).length && x.distinct >= 2 && x.distinct <= 200 && x.name !== c.amount && x.name !== c.count && !x.number) ?? [];
   const facts = nums.filter(x => x.name !== c.amount && x.name !== c.count && x.name !== c.fee);
 
-  return <section className="narrow">
-    <p className="small">Step {step} of 3</p>
+  return <section className="plain form">
+    <ol className="stepper" aria-label={`Step ${step} of 3`}>{["File", "Columns", "Periods"].map((s, i) => <li key={s} className={i + 1 < step ? "past" : i + 1 === step ? "now" : ""}>{s}</li>)}</ol>
     <h1 tabIndex={-1}>{["Add your sales file", "Check the columns", "Pick two periods to compare"][step - 1]}</h1>
     <div aria-live="polite">{busy && <p className="notice">{busy}</p>}</div>
     {err && <p className="error" role="alert">{err}</p>}
@@ -45,17 +51,17 @@ export default function Setup({ status }: { status: Status | null }) {
         <span>It needs a date column and an amount column. Categories such as store or channel make the answer better.</span>
         <input type="file" accept=".csv,text/csv" disabled={!!busy} onChange={e => { send(e.target.files?.[0]); e.target.value = ""; }} />
       </label>
-      <p>Not sure about the format? <a href="/sample.csv" download>Download a sample file</a> and use it as a guide.</p>
+      <p>Not sure about the format? Read the <Link to="/guide">file guide</Link> or <a href="/sample.csv" download>download a sample file</a>.</p>
       <h2>What happens to your file</h2>
       <ul>
-        <li>We keep daily totals only. The original file is deleted within an hour, or as soon as the investigation starts.</li>
-        <li>Everything is deleted after {status?.keep_hours ?? 24} hours. You can also delete it yourself at any time.</li>
-        <li>If AI agents are on, OpenAI receives category names, averages and dates, and may keep them for up to 30 days to check for misuse. It never receives your rows. Please leave out personal details.</li>
+        <li>We read it to answer you, then delete it. The answer stays in this browser tab.</li>
+        <li>Nothing goes to OpenAI unless you turn on AI agents. Then it receives column and category names, averages and dates, never your rows. It may keep them for up to 30 days to check for misuse.</li>
+        <li>Please leave out names, emails and other personal details.</li>
       </ul>
     </>}
 
     {step === 2 && up && <form onSubmit={columns}>
-      <p>We read {up.rows.toLocaleString()} rows from {up.name}. Here is what we think each column is. Change anything that looks wrong.</p>
+      <p>We read {up.rows.toLocaleString()} rows from {name}. Here is what we think each column is. Change anything that looks wrong.</p>
       <div className="fields">
         <Pick id="date" label="Date" value={c.date} set={v => setC({ ...c, date: v, date_format: Object.keys(dates.find(x => x.name === v)!.dates)[0] })} options={dates.map(x => x.name)} />
         <Pick id="fmt" label="Date is written as" value={c.date_format} set={v => setC({ ...c, date_format: v })} options={fmts} show={f => up.formats[f]} />
@@ -76,7 +82,7 @@ export default function Setup({ status }: { status: Status | null }) {
       <fieldset className="period"><legend>Before</legend><Day id="a0" label="From" v={p.a0} set={v => setP({ ...p, a0: v })} b={built} /><Day id="a1" label="To" v={p.a1} set={v => setP({ ...p, a1: v })} b={built} /></fieldset>
       <fieldset className="period"><legend>After</legend><Day id="b0" label="From" v={p.b0} set={v => setP({ ...p, b0: v })} b={built} /><Day id="b1" label="To" v={p.b1} set={v => setP({ ...p, b1: v })} b={built} /></fieldset>
       {status?.ai ? <Check label="Use AI agents" hint="Sends category names, averages and dates to OpenAI, never your rows" on={ai} set={() => setAi(!ai)} />
-        : <p className="notice">AI agents are off right now, so fixed rules will investigate. Every check still runs.</p>}
+        : <p className="notice">Fixed-rule agents will investigate. Every check still runs, and nothing is sent to OpenAI.</p>}
       <div className="actions"><button className="button" disabled={!!busy}>Find out why</button><button type="button" className="button quiet" onClick={() => { setBuilt(null); setErr(""); }}>Back</button></div>
     </form>}
   </section>;

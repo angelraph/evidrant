@@ -20,7 +20,7 @@ Real data showed us our mistakes. Our Skeptic first rejected New York's new cong
 ## What we are proud of
 Using fixed-rule agents, it explains a real $9.5 million rise in New York taxi revenue from 6.3 million trips, including the new congestion fee. In 40 made-up datasets using fixed-rule agents, it found all 100 planted causes and accepted 2 wrong ones, neither called proven.
 
-In one real run with OpenAI agents, it found all five causes planted in our practice shop for $0.04, with an average error of 2.9% in the amounts. That is a single run, not an average.
+With OpenAI agents, one run on the taxi question cost $0.058 and found the fee as well. One run on our practice shop found all five planted causes for $0.04, with an average error of 2.9% in the amounts. These are single runs, not averages.
 
 ## What we learned
 Adding up is not the same as being right. A breakdown can match the total exactly and still name the wrong cause.
@@ -29,7 +29,7 @@ Adding up is not the same as being right. A breakdown can match the total exactl
 Live data connections and more kinds of cause.
 
 ## How to test it
-Open the live link and press **See a real example**. No account is needed. Visitors get fixed-rule agents.
+Open https://evidrant.vercel.app and pick two months under **Watch it investigate**. No account is needed. Visitors get fixed-rule agents. The Examples page replays our recorded OpenAI runs.
 
 To run the OpenAI agents live, use the private judge link in the testing instructions. We limit it because every AI run costs money.
 

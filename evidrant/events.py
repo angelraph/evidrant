@@ -48,9 +48,6 @@ class Store:
             seq = db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM events WHERE run=?", (run,)).fetchone()[0]
             now = time.time()
             db.execute("INSERT INTO events VALUES(?,?,?,?,?)", (run, seq, now, type_, json.dumps(data, default=str)))
-            usd = data.get("usage", {}).get("usd", 0) if isinstance(data.get("usage"), dict) else 0
-            if usd:
-                db.execute("INSERT INTO spend VALUES(?,?,?)", (time.strftime("%Y-%m-%d", time.gmtime(now)), run, usd))
         return {"seq": seq, "at": now, "type": type_, "data": json.loads(json.dumps(data, default=str))}
 
     def events(self, run: str, after: int = 0) -> list[dict]:
@@ -58,14 +55,15 @@ class Store:
             rows = self._db.execute("SELECT seq,at,type,data FROM events WHERE run=? AND seq>? ORDER BY seq", (run, after)).fetchall()
         return [{"seq": s, "at": a, "type": t, "data": json.loads(d)} for s, a, t, d in rows]
 
-    def unfinished(self) -> list[str]:
-        with self._lock:
-            return [r[0] for r in self._db.execute(
-                "SELECT id FROM runs WHERE id NOT IN (SELECT run FROM events WHERE type IN ('stopped','broken')) ORDER BY created")]
+    def restore(self, run: str, log: list[dict]) -> None:
+        """Puts back the steps a browser kept, so an interrupted run carries on instead of starting again."""
+        with self.tx() as db:
+            for i, e in enumerate(log, 1):
+                db.execute("INSERT INTO events VALUES(?,?,?,?,?)", (run, i, float(e["at"]), e["type"], json.dumps(e["data"])))
 
-    def older_than(self, when: float) -> list[str]:
-        with self._lock:
-            return [r[0] for r in self._db.execute("SELECT id FROM runs WHERE created<?", (when,))]
+    def add_spend(self, run: str, usd: float) -> None:
+        with self.tx() as db:
+            db.execute("INSERT INTO spend VALUES(?,?,?)", (time.strftime("%Y-%m-%d", time.gmtime()), run, usd))
 
     def spent_today(self) -> float:
         with self._lock:
@@ -82,8 +80,3 @@ class Store:
                 return False
             db.execute("INSERT INTO visits VALUES(?,?)", (who, time.time()))
             return True
-
-    def delete_run(self, run: str) -> None:
-        with self.tx() as db:
-            db.execute("DELETE FROM events WHERE run=?", (run,))
-            db.execute("DELETE FROM runs WHERE id=?", (run,))

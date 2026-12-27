@@ -1,0 +1,1468 @@
+{
+ "title": "New York yellow taxis, January 2024 against January 2025",
+ "recorded_at": "2026-12-27",
+ "by": [
+  "gpt-6.2-sol"
+ ],
+ "config": {
+  "source": "recording",
+  "name": "New York yellow taxis",
+  "note": "Real trips: yellow taxis in New York City, from public city records. Amounts are what passengers were charged, without cash tips. Trips at $0 or less, or above $1,000, are left out. Weather data by Open-Meteo.com (CC BY 4.0).",
+  "ai": true,
+  "a": [
+   "2024-01-01",
+   "2024-01-31"
+  ],
+  "b": [
+   "2025-01-01",
+   "2025-01-31"
+  ]
+ },
+ "events": [
+  {
+   "seq": 1,
+   "at": 1798359000.3762257,
+   "type": "started",
+   "data": {
+    "before": 8032796724,
+    "after": 8979470629,
+    "change": 946673905
+   },
+   "text": "The total went from $80,327,967.24 to $89,794,706.29. Looking for the reasons."
+  },
+  {
+   "seq": 2,
+   "at": 1798359000.4005911,
+   "type": "assigned",
+   "data": {
+    "agent": "demand",
+    "name": "Demand",
+    "lever": "volume",
+    "target": 968381670,
+    "scores": {
+     "calendar": 0.0911,
+     "quality": 0.4005,
+     "price": 0.1808,
+     "demand": 1.3351,
+     "mix": 0.8011
+    }
+   },
+   "text": "Demand agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 3,
+   "at": 1798359007.4226527,
+   "type": "found",
+   "data": {
+    "agent": "demand",
+    "claims": [
+     {
+      "title": "Average snowfall was lower in January 2025",
+      "reason": "Average snowfall fell from 0.52 cm to 0.28 cm. On other days, higher snowfall was associated with fewer trips (\u22120.132), so lower snowfall may have supported more trips.",
+      "kind": "driver",
+      "driver": "snowfall (cm)"
+     }
+    ],
+    "note": "Snowfall had the strongest link with trip activity of the weather factors checked, though the link was weak.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "outside_factors",
+      "input": {},
+      "rows": 3
+     }
+    ],
+    "usage": {
+     "input": 1060,
+     "output": 152,
+     "calls": 2,
+     "usd": 0.00364
+    }
+   },
+   "text": "Demand agent proposed 1 possible cause."
+  },
+  {
+   "seq": 4,
+   "at": 1798359007.4380279,
+   "type": "judged",
+   "data": {
+    "agent": "demand",
+    "key": "driver:snowfall (cm)",
+    "claim": {
+     "title": "Average snowfall was lower in January 2025",
+     "reason": "Average snowfall fell from 0.52 cm to 0.28 cm. On other days, higher snowfall was associated with fewer trips (\u22120.132), so lower snowfall may have supported more trips.",
+     "kind": "driver",
+     "driver": "snowfall (cm)"
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "On other days, this factor does not reliably move with activity.",
+     "would_change_our_mind": "",
+     "checks": {
+      "prediction_skill": -0.021,
+      "scrambled_dates_p": 0.031,
+      "same_direction": "5 of 6",
+      "share_of_change": 0.0331,
+      "gap_before": 1320082743,
+      "gap_after": 1305813132
+     }
+    },
+    "usage": {},
+    "amounts": {},
+    "unexplained": 946673905
+   },
+   "text": "Skeptic turned down \"Average snowfall was lower in January 2025\". On other days, this factor does not reliably move with activity."
+  },
+  {
+   "seq": 5,
+   "at": 1798359007.4408572,
+   "type": "round_done",
+   "data": {
+    "agent": "demand",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 6,
+   "at": 1798359007.4484305,
+   "type": "assigned",
+   "data": {
+    "agent": "mix",
+    "name": "Mix",
+    "lever": "volume",
+    "target": 968381670,
+    "scores": {
+     "calendar": 0.0911,
+     "quality": 0.4005,
+     "price": 0.1808,
+     "demand": 0.0,
+     "mix": 0.8011
+    }
+   },
+   "text": "Mix agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 7,
+   "at": 1798359011.9962196,
+   "type": "found",
+   "data": {
+    "agent": "mix",
+    "claims": [
+     {
+      "title": "Flex Fare app trips rose the most",
+      "reason": "Flex Fare app trips rose from about 4,521 to 17,312 per day, the largest increase among payment groups.",
+      "kind": "volume",
+      "where": {
+       "payment": "Flex Fare (app)"
+      }
+     },
+     {
+      "title": "Cash trips fell",
+      "reason": "Cash trips fell from about 13,897 to 12,138 per day, the only decline among payment groups.",
+      "kind": "volume",
+      "where": {
+       "payment": "Cash"
+      }
+     }
+    ],
+    "note": "Flex Fare app trips accounted for most of the unexplained increase, while cash trips fell.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "area"
+      },
+      "rows": 3
+     },
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "payment"
+      },
+      "rows": 4
+     },
+     {
+      "tool": "one_sided_groups",
+      "input": {},
+      "rows": 0
+     }
+    ],
+    "usage": {
+     "input": 1483,
+     "output": 231,
+     "calls": 2,
+     "usd": 0.005276
+    }
+   },
+   "text": "Mix agent proposed 2 possible causes."
+  },
+  {
+   "seq": 8,
+   "at": 1798359014.361644,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:payment=Flex Fare (app)",
+    "claim": {
+     "title": "Flex Fare app trips rose unusually sharply",
+     "reason": "Flex Fare app trips rose from about 4,521 to 17,312 per day, the largest increase among payment groups.",
+     "kind": "volume",
+     "where": {
+      "payment": "Flex Fare (app)"
+     }
+    },
+    "verdict": {
+     "grade": "located",
+     "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+     "would_change_our_mind": "The checks show an unusually large rise, but they don\u2019t show it was the biggest across payment groups.",
+     "checks": {
+      "size_here": 1.3457,
+      "largest_elsewhere": 0.672,
+      "periods_checked": 10,
+      "share_moving_as_much": 0.091,
+      "groups_searched": 4,
+      "chance_of_luck": 0.0067,
+      "share_of_change": 1.0856,
+      "gap_before": 1320082743,
+      "gap_after": 750335377
+     }
+    },
+    "usage": {
+     "input": 382,
+     "output": 110,
+     "calls": 1,
+     "usd": 0.001864
+    },
+    "amounts": {
+     "volume:payment=Flex Fare (app)": 1027752292
+    },
+    "unexplained": -81078387
+   },
+   "text": "Skeptic accepted \"Flex Fare app trips rose unusually sharply\" at +$10,277,522.92. We found where, not why."
+  },
+  {
+   "seq": 9,
+   "at": 1798359015.6253214,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:payment=Cash",
+    "claim": {
+     "title": "Cash trips fell",
+     "reason": "Cash trips fell from about 13,897 to 12,138 per day, the only decline among payment groups.",
+     "kind": "volume",
+     "where": {
+      "payment": "Cash"
+     }
+    },
+    "verdict": {
+     "grade": "located",
+     "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+     "would_change_our_mind": "The checks show that cash trips fell, but not why they fell.",
+     "checks": {
+      "size_here": -0.145,
+      "largest_elsewhere": 0.0782,
+      "periods_checked": 10,
+      "share_moving_as_much": 0.091,
+      "groups_searched": 4,
+      "chance_of_luck": 0.0125,
+      "share_of_change": 0.1464,
+      "gap_before": 750335377,
+      "gap_after": 635671210
+     }
+    },
+    "usage": {
+     "input": 373,
+     "output": 47,
+     "calls": 1,
+     "usd": 0.001216
+    },
+    "amounts": {
+     "volume:payment=Cash": -138561994,
+     "volume:payment=Flex Fare (app)": 1027752292
+    },
+    "unexplained": 57483607
+   },
+   "text": "Skeptic accepted \"Cash trips fell\" at -$1,385,619.94. We found where, not why."
+  },
+  {
+   "seq": 10,
+   "at": 1798359015.6367998,
+   "type": "round_done",
+   "data": {
+    "agent": "mix",
+    "progress": true
+   },
+   "text": ""
+  },
+  {
+   "seq": 11,
+   "at": 1798359015.6468763,
+   "type": "assigned",
+   "data": {
+    "agent": "demand",
+    "name": "Demand",
+    "lever": "volume",
+    "target": 162462221,
+    "scores": {
+     "calendar": 0.089,
+     "quality": 0.1245,
+     "price": 0.2671,
+     "demand": 0.3321,
+     "mix": 0.1993
+    }
+   },
+   "text": "Demand agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 12,
+   "at": 1798359017.902407,
+   "type": "found",
+   "data": {
+    "agent": "demand",
+    "claims": [],
+    "note": "Weather changed between the two months, but none of the measured factors had a strong link with trip activity on other days.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "outside_factors",
+      "input": {},
+      "rows": 3
+     }
+    ],
+    "usage": {
+     "input": 1136,
+     "output": 61,
+     "calls": 2,
+     "usd": 0.002882
+    }
+   },
+   "text": "Demand agent found nothing new here."
+  },
+  {
+   "seq": 13,
+   "at": 1798359017.9073858,
+   "type": "round_done",
+   "data": {
+    "agent": "demand",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 14,
+   "at": 1798359017.9158275,
+   "type": "assigned",
+   "data": {
+    "agent": "price",
+    "name": "Price",
+    "lever": "price",
+    "target": -189230896,
+    "scores": {
+     "calendar": 0.089,
+     "quality": 0.1245,
+     "price": 0.2671,
+     "demand": 0.0,
+     "mix": 0.1993
+    }
+   },
+   "text": "Price agent is checking average prices, the most promising place to look right now."
+  },
+  {
+   "seq": 15,
+   "at": 1798359022.7521632,
+   "type": "found",
+   "data": {
+    "agent": "price",
+    "claims": [
+     {
+      "title": "Recorded Manhattan congestion fee rose",
+      "reason": "The fee is listed separately and included in the trip amount. It was first recorded on January 4, 2025.",
+      "kind": "charge"
+     },
+     {
+      "title": "Average trip amount fell for Flex Fare (app)",
+      "reason": "Flex Fare (app) had the largest percentage drop in average trip amount. This is separate from the trip-count change already counted.",
+      "kind": "price",
+      "mode": "percent",
+      "where": {
+       "payment": "Flex Fare (app)"
+      }
+     }
+    ],
+    "note": "The recorded Manhattan congestion fee rose, while Flex Fare (app) had the largest drop in average trip amount.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "price_table",
+      "input": {
+       "column": "area"
+      },
+      "rows": 3
+     },
+     {
+      "tool": "price_table",
+      "input": {
+       "column": "payment"
+      },
+      "rows": 4
+     },
+     {
+      "tool": "recorded_fee",
+      "input": {},
+      "rows": 4
+     }
+    ],
+    "usage": {
+     "input": 1753,
+     "output": 281,
+     "calls": 2,
+     "usd": 0.006316
+    }
+   },
+   "text": "Price agent proposed 2 possible causes."
+  },
+  {
+   "seq": 16,
+   "at": 1798359024.9338026,
+   "type": "judged",
+   "data": {
+    "agent": "price",
+    "key": "charge",
+    "claim": {
+     "title": "Average recorded Manhattan congestion fee per trip rose",
+     "reason": "The fee is listed separately and included in the trip amount. It was first recorded on January 4, 2025.",
+     "kind": "charge"
+    },
+    "verdict": {
+     "grade": "supported",
+     "how_we_know": "The records list this fee separately (Manhattan congestion fee). It added $0.49 per trip on average.",
+     "would_change_our_mind": "The average may have risen because more trips were charged, not because the fee itself went up.",
+     "checks": {
+      "average_change_per_item_cents": 49.39,
+      "share_of_change": 0.1617,
+      "gap_before": 308462673,
+      "gap_after": 372717475
+     }
+    },
+    "usage": {
+     "input": 324,
+     "output": 111,
+     "calls": 1,
+     "usd": 0.001758
+    },
+    "amounts": {
+     "charge": 153072025,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 1038267705
+    },
+    "unexplained": -104828546
+   },
+   "text": "Skeptic accepted \"Average recorded Manhattan congestion fee per trip rose\" at +$1,530,720.25. Backed by evidence."
+  },
+  {
+   "seq": 17,
+   "at": 1798359026.1446729,
+   "type": "judged",
+   "data": {
+    "agent": "price",
+    "key": "price:payment=Flex Fare (app)",
+    "claim": {
+     "title": "Average trip amount fell for Flex Fare (app)",
+     "reason": "Flex Fare (app) had the largest percentage drop in average trip amount. This is separate from the trip-count change already counted.",
+     "kind": "price",
+     "mode": "percent",
+     "where": {
+      "payment": "Flex Fare (app)"
+     }
+    },
+    "verdict": {
+     "grade": "supported",
+     "how_we_know": "The average price moved the same way across 100% of sales here, and the move is unusually large next to 10 other periods.",
+     "would_change_our_mind": "The average fell, but the checks don\u2019t show whether prices dropped or riders took cheaper trips.",
+     "checks": {
+      "size_here": -0.2129,
+      "largest_elsewhere": 0.0634,
+      "periods_checked": 10,
+      "share_moving_as_much": 0.091,
+      "groups_searched": 4,
+      "chance_of_luck": 0.0006,
+      "same_direction_share": 0.998,
+      "share_of_change": 0.1773,
+      "gap_before": 372717475,
+      "gap_after": 185568107
+     }
+    },
+    "usage": {
+     "input": 412,
+     "output": 39,
+     "calls": 1,
+     "usd": 0.001214
+    },
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic accepted \"Average trip amount fell for Flex Fare (app)\" at -$1,678,923.82. Backed by evidence."
+  },
+  {
+   "seq": 18,
+   "at": 1798359026.1525578,
+   "type": "round_done",
+   "data": {
+    "agent": "price",
+    "progress": true
+   },
+   "text": ""
+  },
+  {
+   "seq": 19,
+   "at": 1798359026.160524,
+   "type": "assigned",
+   "data": {
+    "agent": "demand",
+    "name": "Demand",
+    "lever": "volume",
+    "target": 174414937,
+    "scores": {
+     "calendar": 0.0886,
+     "quality": 0.1213,
+     "price": 0.1005,
+     "demand": 0.2695,
+     "mix": 0.1941
+    }
+   },
+   "text": "Demand agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 20,
+   "at": 1798359028.7062974,
+   "type": "found",
+   "data": {
+    "agent": "demand",
+    "claims": [],
+    "note": "Precipitation and temperature fell, but neither had a strong enough link with trips on other days to explain the change.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "outside_factors",
+      "input": {},
+      "rows": 3
+     }
+    ],
+    "usage": {
+     "input": 1164,
+     "output": 77,
+     "calls": 2,
+     "usd": 0.003098
+    }
+   },
+   "text": "Demand agent found nothing new here."
+  },
+  {
+   "seq": 21,
+   "at": 1798359028.712781,
+   "type": "round_done",
+   "data": {
+    "agent": "demand",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 22,
+   "at": 1798359028.7245598,
+   "type": "assigned",
+   "data": {
+    "agent": "mix",
+    "name": "Mix",
+    "lever": "volume",
+    "target": 174414937,
+    "scores": {
+     "calendar": 0.0886,
+     "quality": 0.1213,
+     "price": 0.1005,
+     "demand": 0.0,
+     "mix": 0.1941
+    }
+   },
+   "text": "Mix agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 23,
+   "at": 1798359034.162173,
+   "type": "found",
+   "data": {
+    "agent": "mix",
+    "claims": [
+     {
+      "title": "Daily trips rose in Manhattan below 60th Street",
+      "reason": "Trips rose from 63,303.4 to 74,950.5 per day, the largest increase of any area.",
+      "kind": "volume",
+      "where": {
+       "area": "Manhattan below 60th St"
+      }
+     },
+     {
+      "title": "Daily card trips rose",
+      "reason": "Card trips rose from 74,802.5 to 78,847.9 per day, the largest increase among payment groups not already counted.",
+      "kind": "volume",
+      "where": {
+       "payment": "Card"
+      }
+     }
+    ],
+    "note": "Both groups gained daily trips, but they can include some of the same trips.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "area"
+      },
+      "rows": 3
+     },
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "payment"
+      },
+      "rows": 4
+     },
+     {
+      "tool": "one_sided_groups",
+      "input": {},
+      "rows": 0
+     }
+    ],
+    "usage": {
+     "input": 1541,
+     "output": 350,
+     "calls": 2,
+     "usd": 0.006582
+    }
+   },
+   "text": "Mix agent proposed 2 possible causes."
+  },
+  {
+   "seq": 24,
+   "at": 1798359034.1717339,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:area=Manhattan below 60th St",
+    "claim": {
+     "title": "Daily trips rose in Manhattan below 60th Street",
+     "reason": "Trips rose from 63,303.4 to 74,950.5 per day, the largest increase of any area.",
+     "kind": "volume",
+     "where": {
+      "area": "Manhattan below 60th St"
+     }
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Counting it would leave more unexplained, not less.",
+     "would_change_our_mind": "",
+     "checks": {
+      "gap_before": 612270971,
+      "gap_after": 1480424710
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic turned down \"Daily trips rose in Manhattan below 60th Street\". Counting it would leave more unexplained, not less."
+  },
+  {
+   "seq": 25,
+   "at": 1798359034.1942523,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:payment=Card",
+    "claim": {
+     "title": "Daily card trips rose",
+     "reason": "Card trips rose from 74,802.5 to 78,847.9 per day, the largest increase among payment groups not already counted.",
+     "kind": "volume",
+     "where": {
+      "payment": "Card"
+     }
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Changes in activity this big are ordinary in other periods.",
+     "would_change_our_mind": "",
+     "checks": {
+      "size_here": 0.0396,
+      "largest_elsewhere": 0.2105,
+      "periods_checked": 10,
+      "share_moving_as_much": 0.455,
+      "groups_searched": 4,
+      "chance_of_luck": 1.0,
+      "share_of_change": 0.2823,
+      "gap_before": 612270971,
+      "gap_after": 554727846
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic turned down \"Daily card trips rose\". Changes in activity this big are ordinary in other periods."
+  },
+  {
+   "seq": 26,
+   "at": 1798359034.2003393,
+   "type": "round_done",
+   "data": {
+    "agent": "mix",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 27,
+   "at": 1798359034.216328,
+   "type": "assigned",
+   "data": {
+    "agent": "quality",
+    "name": "Data Quality",
+    "lever": "volume",
+    "target": 174414937,
+    "scores": {
+     "calendar": 0.0886,
+     "quality": 0.1213,
+     "price": 0.1005,
+     "demand": 0.0,
+     "mix": 0.0
+    }
+   },
+   "text": "Data Quality agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 28,
+   "at": 1798359038.3521934,
+   "type": "found",
+   "data": {
+    "agent": "quality",
+    "claims": [
+     {
+      "title": "Trips were unusually low January 1\u20135, 2025",
+      "reason": "Each of these five days was quieter than a typical day of the same weekday, with January 2 showing the largest departure. January 2, 2024 was also unusually quiet, but less so.",
+      "kind": "event",
+      "dates": [
+       "2025-01-01",
+       "2025-01-02",
+       "2025-01-03",
+       "2025-01-04",
+       "2025-01-05"
+      ]
+     }
+    ],
+    "note": "Both months had trip records every day, and the five unusually quiet days in January 2025 were consecutive.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "coverage",
+      "input": {},
+      "rows": 2
+     },
+     {
+      "tool": "odd_days",
+      "input": {},
+      "rows": 6
+     }
+    ],
+    "usage": {
+     "input": 1419,
+     "output": 239,
+     "calls": 2,
+     "usd": 0.005228
+    }
+   },
+   "text": "Data Quality agent proposed 1 possible cause."
+  },
+  {
+   "seq": 29,
+   "at": 1798359038.3718739,
+   "type": "judged",
+   "data": {
+    "agent": "quality",
+    "key": "event",
+    "claim": {
+     "title": "Trips were unusually low January 1\u20135, 2025",
+     "reason": "Each of these five days was quieter than a typical day of the same weekday, with January 2 showing the largest departure. January 2, 2024 was also unusually quiet, but less so.",
+     "kind": "event",
+     "dates": [
+      "2025-01-01",
+      "2025-01-02",
+      "2025-01-03",
+      "2025-01-04",
+      "2025-01-05"
+     ]
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Counting it would leave more unexplained, not less.",
+     "would_change_our_mind": "",
+     "checks": {
+      "gap_before": 612270971,
+      "gap_after": 905890939
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic turned down \"Trips were unusually low January 1\u20135, 2025\". Counting it would leave more unexplained, not less."
+  },
+  {
+   "seq": 30,
+   "at": 1798359038.3768635,
+   "type": "round_done",
+   "data": {
+    "agent": "quality",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 31,
+   "at": 1798359038.3885748,
+   "type": "assigned",
+   "data": {
+    "agent": "price",
+    "name": "Price",
+    "lever": "price",
+    "target": -96709372,
+    "scores": {
+     "calendar": 0.0886,
+     "quality": 0.0,
+     "price": 0.1005,
+     "demand": 0.0,
+     "mix": 0.0
+    }
+   },
+   "text": "Price agent is checking average prices, the most promising place to look right now."
+  },
+  {
+   "seq": 32,
+   "at": 1798359043.9623396,
+   "type": "found",
+   "data": {
+    "agent": "price",
+    "claims": [
+     {
+      "title": "Average trip price fell in Manhattan below 60th Street",
+      "reason": "The average amount per trip fell in this area, which has the largest remaining shortfall.",
+      "kind": "price",
+      "mode": "flat",
+      "where": {
+       "area": "Manhattan below 60th St"
+      }
+     },
+     {
+      "title": "Average trip price fell outside Manhattan and airport groups",
+      "reason": "The Everywhere else group also had a lower average amount per trip, with a similar absolute drop and a remaining shortfall.",
+      "kind": "price",
+      "mode": "flat",
+      "where": {
+       "area": "Everywhere else"
+      }
+     }
+    ],
+    "note": "Average trip prices fell in both non-airport area groups, while airport trip prices rose slightly.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "price_table",
+      "input": {
+       "column": "area"
+      },
+      "rows": 3
+     },
+     {
+      "tool": "price_table",
+      "input": {
+       "column": "payment"
+      },
+      "rows": 4
+     },
+     {
+      "tool": "recorded_fee",
+      "input": {},
+      "rows": 4
+     }
+    ],
+    "usage": {
+     "input": 1890,
+     "output": 348,
+     "calls": 2,
+     "usd": 0.00726
+    }
+   },
+   "text": "Price agent proposed 2 possible causes."
+  },
+  {
+   "seq": 33,
+   "at": 1798359043.9757133,
+   "type": "judged",
+   "data": {
+    "agent": "price",
+    "key": "price:area=Manhattan below 60th St",
+    "claim": {
+     "title": "Average trip price fell in Manhattan below 60th Street",
+     "reason": "The average amount per trip fell in this area, which has the largest remaining shortfall.",
+     "kind": "price",
+     "mode": "flat",
+     "where": {
+      "area": "Manhattan below 60th St"
+     }
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Counting it would leave more unexplained, not less.",
+     "would_change_our_mind": "",
+     "checks": {
+      "gap_before": 185568107,
+      "gap_after": 375264140
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic turned down \"Average trip price fell in Manhattan below 60th Street\". Counting it would leave more unexplained, not less."
+  },
+  {
+   "seq": 34,
+   "at": 1798359043.9891508,
+   "type": "judged",
+   "data": {
+    "agent": "price",
+    "key": "price:area=Everywhere else",
+    "claim": {
+     "title": "Average trip price fell outside Manhattan and airport groups",
+     "reason": "The Everywhere else group also had a lower average amount per trip, with a similar absolute drop and a remaining shortfall.",
+     "kind": "price",
+     "mode": "flat",
+     "where": {
+      "area": "Everywhere else"
+     }
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Counting it would leave more unexplained, not less.",
+     "would_change_our_mind": "",
+     "checks": {
+      "gap_before": 185568107,
+      "gap_after": 200225785
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "charge": 153072025,
+     "price:payment=Flex Fare (app)": -167892382,
+     "volume:payment=Cash": -139837279,
+     "volume:payment=Flex Fare (app)": 939741577
+    },
+    "unexplained": 161589964
+   },
+   "text": "Skeptic turned down \"Average trip price fell outside Manhattan and airport groups\". Counting it would leave more unexplained, not less."
+  },
+  {
+   "seq": 35,
+   "at": 1798359043.99479,
+   "type": "round_done",
+   "data": {
+    "agent": "price",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 36,
+   "at": 1798359044.0096047,
+   "type": "assigned",
+   "data": {
+    "agent": "calendar",
+    "name": "Calendar",
+    "lever": "days",
+    "target": 83884399,
+    "scores": {
+     "calendar": 0.0886,
+     "quality": 0.0,
+     "price": 0.0,
+     "demand": 0.0,
+     "mix": 0.0
+    }
+   },
+   "text": "Calendar agent is checking the number of days, the most promising place to look right now."
+  },
+  {
+   "seq": 37,
+   "at": 1798359044.0166497,
+   "type": "found",
+   "data": {
+    "agent": "calendar",
+    "claims": [
+     {
+      "title": "Different calendar days",
+      "reason": "The two periods hold a different set of weekdays.",
+      "kind": "calendar"
+     }
+    ],
+    "note": "Found a candidate.",
+    "by": "rules",
+    "steps": [],
+    "usage": {}
+   },
+   "text": "Calendar agent proposed 1 possible cause."
+  },
+  {
+   "seq": 38,
+   "at": 1798359044.0320468,
+   "type": "judged",
+   "data": {
+    "agent": "calendar",
+    "key": "calendar",
+    "claim": {
+     "title": "Different calendar days",
+     "reason": "The two periods hold a different set of weekdays.",
+     "kind": "calendar"
+    },
+    "verdict": {
+     "grade": "supported",
+     "how_we_know": "The calendar itself: -1 Monday, -1 Tuesday, +1 Thursday, +1 Friday.",
+     "would_change_our_mind": "Nothing. Calendar days are a fact.",
+     "checks": {
+      "share_of_change": 0.0855,
+      "gap_before": 1161581106,
+      "gap_after": 0
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "calendar": 80961823,
+     "charge": 153156759,
+     "price:payment=Flex Fare (app)": -167632558,
+     "volume:payment=Cash": -140415037,
+     "volume:payment=Flex Fare (app)": 938543494
+    },
+    "unexplained": 82059424
+   },
+   "text": "Skeptic accepted \"Different calendar days\" at +$809,618.23. Backed by evidence."
+  },
+  {
+   "seq": 39,
+   "at": 1798359044.0387592,
+   "type": "round_done",
+   "data": {
+    "agent": "calendar",
+    "progress": true
+   },
+   "text": ""
+  },
+  {
+   "seq": 40,
+   "at": 1798359044.0537395,
+   "type": "assigned",
+   "data": {
+    "agent": "demand",
+    "name": "Demand",
+    "lever": "volume",
+    "target": 175459133,
+    "scores": {
+     "calendar": 0.0,
+     "quality": 0.0976,
+     "price": 0.0831,
+     "demand": 0.2325,
+     "mix": 0.1627
+    }
+   },
+   "text": "Demand agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 41,
+   "at": 1798359046.5722299,
+   "type": "found",
+   "data": {
+    "agent": "demand",
+    "claims": [],
+    "note": "January 2025 was colder and had less precipitation than January 2024, but neither temperature nor precipitation had a strong link with trip activity on other days.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "outside_factors",
+      "input": {},
+      "rows": 3
+     }
+    ],
+    "usage": {
+     "input": 1368,
+     "output": 85,
+     "calls": 2,
+     "usd": 0.003586
+    }
+   },
+   "text": "Demand agent found nothing new here."
+  },
+  {
+   "seq": 42,
+   "at": 1798359046.5777485,
+   "type": "round_done",
+   "data": {
+    "agent": "demand",
+    "progress": false
+   },
+   "text": ""
+  },
+  {
+   "seq": 43,
+   "at": 1798359046.5900638,
+   "type": "assigned",
+   "data": {
+    "agent": "mix",
+    "name": "Mix",
+    "lever": "volume",
+    "target": 175459133,
+    "scores": {
+     "calendar": 0.0,
+     "quality": 0.0976,
+     "price": 0.0831,
+     "demand": 0.0,
+     "mix": 0.1627
+    }
+   },
+   "text": "Mix agent is checking how much activity there was, the most promising place to look right now."
+  },
+  {
+   "seq": 44,
+   "at": 1798359053.1267095,
+   "type": "found",
+   "data": {
+    "agent": "mix",
+    "claims": [
+     {
+      "title": "Trips rose in the Everywhere else area",
+      "reason": "Average daily trips rose from 21,915.6 to 26,018.5, leaving 605,955 of the gap in this area.",
+      "kind": "volume",
+      "where": {
+       "area": "Everywhere else"
+      }
+     },
+     {
+      "title": "Trips rose in the Other payment group",
+      "reason": "Average daily trips rose from 1,253.6 to 1,753.9, leaving 438,889 of the gap in this payment group.",
+      "kind": "volume",
+      "where": {
+       "payment": "Other"
+      }
+     }
+    ],
+    "note": "Both groups gained daily trips, but the area and payment groups may overlap.",
+    "by": "gpt-6.2-sol",
+    "steps": [
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "area"
+      },
+      "rows": 3
+     },
+     {
+      "tool": "activity_table",
+      "input": {
+       "column": "payment"
+      },
+      "rows": 4
+     },
+     {
+      "tool": "one_sided_groups",
+      "input": {},
+      "rows": 0
+     }
+    ],
+    "usage": {
+     "input": 1745,
+     "output": 279,
+     "calls": 2,
+     "usd": 0.00628
+    }
+   },
+   "text": "Mix agent proposed 2 possible causes."
+  },
+  {
+   "seq": 45,
+   "at": 1798359053.1445632,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:area=Everywhere else",
+    "claim": {
+     "title": "Trips rose in the Everywhere else area",
+     "reason": "Average daily trips rose from 21,915.6 to 26,018.5, leaving 605,955 of the gap in this area.",
+     "kind": "volume",
+     "where": {
+      "area": "Everywhere else"
+     }
+    },
+    "verdict": {
+     "grade": "rejected",
+     "how_we_know": "Counting it would leave more unexplained, not less.",
+     "would_change_our_mind": "",
+     "checks": {
+      "gap_before": 604865302,
+      "gap_after": 860603285
+     }
+    },
+    "usage": {},
+    "amounts": {
+     "calendar": 80961823,
+     "charge": 153156759,
+     "price:payment=Flex Fare (app)": -167632558,
+     "volume:payment=Cash": -140415037,
+     "volume:payment=Flex Fare (app)": 938543494
+    },
+    "unexplained": 82059424
+   },
+   "text": "Skeptic turned down \"Trips rose in the Everywhere else area\". Counting it would leave more unexplained, not less."
+  },
+  {
+   "seq": 46,
+   "at": 1798359054.8468852,
+   "type": "judged",
+   "data": {
+    "agent": "mix",
+    "key": "volume:payment=Other",
+    "claim": {
+     "title": "Trips rose in the Other payment group",
+     "reason": "Average daily trips rose from 1,253.6 to 1,753.9, leaving 438,889 of the gap in this payment group.",
+     "kind": "volume",
+     "where": {
+      "payment": "Other"
+     }
+    },
+    "verdict": {
+     "grade": "located",
+     "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+     "would_change_our_mind": "The rise in this group accounted for only a small share of the overall change.",
+     "checks": {
+      "size_here": 0.3269,
+      "largest_elsewhere": 0.1211,
+      "periods_checked": 10,
+      "share_moving_as_much": 0.091,
+      "groups_searched": 4,
+      "chance_of_luck": 0.0005,
+      "share_of_change": 0.0378,
+      "gap_before": 604865302,
+      "gap_after": 579438467
+     }
+    },
+    "usage": {
+     "input": 378,
+     "output": 86,
+     "calls": 1,
+     "usd": 0.001616
+    },
+    "amounts": {
+     "calendar": 81103546,
+     "charge": 153474840,
+     "price:payment=Flex Fare (app)": -167632558,
+     "volume:payment=Cash": -140415038,
+     "volume:payment=Flex Fare (app)": 938543494,
+     "volume:payment=Other": 35820972
+    },
+    "unexplained": 45778649
+   },
+   "text": "Skeptic accepted \"Trips rose in the Other payment group\" at +$358,209.72. We found where, not why."
+  },
+  {
+   "seq": 47,
+   "at": 1798359054.8573425,
+   "type": "round_done",
+   "data": {
+    "agent": "mix",
+    "progress": true
+   },
+   "text": ""
+  },
+  {
+   "seq": 48,
+   "at": 1798359054.8759153,
+   "type": "stopped",
+   "data": {
+    "why": "full",
+    "scores": {
+     "calendar": 0.0,
+     "quality": 0.0941,
+     "price": 0.0834,
+     "demand": 0.1961,
+     "mix": 0.1345
+    }
+   },
+   "text": "Finished. The breakdown holds the maximum of six causes."
+  }
+ ],
+ "report": {
+  "before": 8032796724,
+  "after": 8979470629,
+  "change": 946673905,
+  "causes": [
+   {
+    "key": "price:payment=Flex Fare (app)",
+    "kind": "price",
+    "title": "Average trip amount fell for Flex Fare (app)",
+    "cents": -167632558,
+    "grade": "supported",
+    "how_we_know": "The average price moved the same way across 100% of sales here, and the move is unusually large next to 10 other periods.",
+    "would_change_our_mind": "The average fell, but the checks don\u2019t show whether prices dropped or riders took cheaper trips.",
+    "checks": {
+     "size_here": -0.2129,
+     "largest_elsewhere": 0.0634,
+     "periods_checked": 10,
+     "share_moving_as_much": 0.091,
+     "groups_searched": 4,
+     "chance_of_luck": 0.0006,
+     "same_direction_share": 0.998,
+     "share_of_change": 0.1773,
+     "gap_before": 372717475,
+     "gap_after": 185568107
+    },
+    "agent": "Price"
+   },
+   {
+    "key": "charge",
+    "kind": "charge",
+    "title": "Average recorded Manhattan congestion fee per trip rose",
+    "cents": 153474840,
+    "grade": "supported",
+    "how_we_know": "The records list this fee separately (Manhattan congestion fee). It added $0.49 per trip on average.",
+    "would_change_our_mind": "The average may have risen because more trips were charged, not because the fee itself went up.",
+    "checks": {
+     "average_change_per_item_cents": 49.39,
+     "share_of_change": 0.1617,
+     "gap_before": 308462673,
+     "gap_after": 372717475
+    },
+    "agent": "Price"
+   },
+   {
+    "key": "calendar",
+    "kind": "calendar",
+    "title": "Different calendar days",
+    "cents": 81103546,
+    "grade": "supported",
+    "how_we_know": "The calendar itself: -1 Monday, -1 Tuesday, +1 Thursday, +1 Friday.",
+    "would_change_our_mind": "Nothing. Calendar days are a fact.",
+    "checks": {
+     "share_of_change": 0.0855,
+     "gap_before": 1161581106,
+     "gap_after": 0
+    },
+    "agent": "Calendar"
+   },
+   {
+    "key": "volume:payment=Flex Fare (app)",
+    "kind": "volume",
+    "title": "Flex Fare app trips rose unusually sharply",
+    "cents": 938543494,
+    "grade": "located",
+    "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+    "would_change_our_mind": "The checks show an unusually large rise, but they don\u2019t show it was the biggest across payment groups.",
+    "checks": {
+     "size_here": 1.3457,
+     "largest_elsewhere": 0.672,
+     "periods_checked": 10,
+     "share_moving_as_much": 0.091,
+     "groups_searched": 4,
+     "chance_of_luck": 0.0067,
+     "share_of_change": 1.0856,
+     "gap_before": 1320082743,
+     "gap_after": 750335377
+    },
+    "agent": "Mix"
+   },
+   {
+    "key": "volume:payment=Cash",
+    "kind": "volume",
+    "title": "Cash trips fell",
+    "cents": -140415038,
+    "grade": "located",
+    "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+    "would_change_our_mind": "The checks show that cash trips fell, but not why they fell.",
+    "checks": {
+     "size_here": -0.145,
+     "largest_elsewhere": 0.0782,
+     "periods_checked": 10,
+     "share_moving_as_much": 0.091,
+     "groups_searched": 4,
+     "chance_of_luck": 0.0125,
+     "share_of_change": 0.1464,
+     "gap_before": 750335377,
+     "gap_after": 635671210
+    },
+    "agent": "Mix"
+   },
+   {
+    "key": "volume:payment=Other",
+    "kind": "volume",
+    "title": "Trips rose in the Other payment group",
+    "cents": 35820972,
+    "grade": "located",
+    "how_we_know": "This is where activity changed. The change is unusually large next to other periods.",
+    "would_change_our_mind": "The rise in this group accounted for only a small share of the overall change.",
+    "checks": {
+     "size_here": 0.3269,
+     "largest_elsewhere": 0.1211,
+     "periods_checked": 10,
+     "share_moving_as_much": 0.091,
+     "groups_searched": 4,
+     "chance_of_luck": 0.0005,
+     "share_of_change": 0.0378,
+     "gap_before": 604865302,
+     "gap_after": 579438467
+    },
+    "agent": "Mix"
+   }
+  ],
+  "supported": 66945828,
+  "located": 833949428,
+  "unexplained": 45778649,
+  "stopped": "The breakdown holds the maximum of six causes.",
+  "by": [
+   "gpt-6.2-sol"
+  ],
+  "usd": 0.0578,
+  "rounds": 11,
+  "removed": [],
+  "headline": "The total rose by $9,466,739.05 (11.8%). Biggest cause: Flex Fare app trips rose unusually sharply (+$9,385,434.94). $457,786.49 is still unexplained."
+ }
+}

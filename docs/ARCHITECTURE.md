@@ -23,6 +23,7 @@
 | `evidrant/agents/rules.py` | The same jobs by fixed rules. Calendar facts always use this | No |
 | `evidrant/engine.py`, `events.py` | The loop and its append-only log | No |
 | `evidrant/intake.py`, `api.py` | CSV reading, web API, limits | No |
+| `web/` | The website. Every page is written as HTML at build time | No |
 
 ## Evidence checks
 
@@ -41,18 +42,23 @@
 | Answer is cut off | Nothing in it is used. Fixed rules take that step |
 | Tool misuse or an invalid claim | The agent gets the error and can correct itself, up to five turns |
 | Skeptic model unavailable | Code checks still decide. The missing second opinion is recorded |
-| Server restart | The run continues from its last saved step. A step in progress is repeated |
+| Connection drops, or the server restarts | The browser sends back the steps it has, and the run continues from there. A step in progress is repeated |
 | Spending limit reached | New runs use fixed rules, and the app says so |
-| Server storage wiped by a restart | The spending count restarts too, so on a public site paid AI also needs a private judge link |
+| Server storage wiped by a restart | The spending count restarts too, so on Vercel paid AI is off unless a private judge code is set |
 
 ## Security and privacy
 
 - Text from files is passed to the model as data. Even if it misleads an agent, the agent can only submit a typed claim, which code then checks.
 - OpenAI receives category names, averages and dates, never rows. We ask it not to store responses, but it may keep logs for up to 30 days to check for misuse. The upload page says this.
-- The original file is deleted when the investigation starts, or within about an hour. Everything else goes after 24 hours or on request.
-- Links to investigations are unguessable, but anyone with a link can open it.
+- **Nothing is stored.** The file is read from a temporary copy, which is deleted before the request ends. The answer lives in the visitor's browser tab.
+- Steps sent back by a browser to continue a run are checked for shape and can only affect that visitor's own answer. Code measures every amount again.
+- Compressed uploads stop unpacking at 25 MB, so a tiny file cannot fill the server.
 - Visitor addresses are stored only as salted hashes.
+
+## How a request works
+
+`POST /api/runs` answers with one JSON object per line: the setup, each step as it happens, then the report. The report includes the answer for every set of causes a reader could reject, 64 at most, so rejecting a cause is instant and needs no server.
 
 ## Scaling
 
-The app runs as one process with three workers and SQLite. To grow, move the event log to Postgres and the workers to a queue. The engine reads only the log, so its logic would not change.
+The server keeps no session, so any copy of it can answer any request, and Vercel can run many at once. Two things are kept per copy: the visit limit and the spending count. To enforce them across copies, move those two tables from SQLite to a shared store such as Redis.

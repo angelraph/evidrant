@@ -14,7 +14,11 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 | pytest, Hypothesis (MPL-2.0), HTTPX (BSD-3-Clause) | MIT unless noted |
 | React, Vite | MIT |
 | TypeScript | Apache-2.0 |
-| Inter, Libre Caslon Text (via Fontsource) | OFL-1.1 |
+| Hanken Grotesk (via Fontsource) | OFL-1.1 |
+
+**Logo:** supplied by the team. We traced it into a vector drawing for this site.
+
+**Design study:** we studied the public websites of Stripe, Linear and Attio. Notes are in [docs/DESIGN.md](docs/DESIGN.md). No code, text or artwork was copied from them.
 
 **Methods:** Shapley values (Lloyd Shapley, 1953) and placebo tests are established methods that we apply. We did not invent them.
 

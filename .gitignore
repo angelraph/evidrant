@@ -4,6 +4,9 @@ __pycache__/
 .env
 node_modules/
 web/dist/
+web/build/
+/public/
+.vercel/
 var/
 data/raw/
 .pytest_cache/

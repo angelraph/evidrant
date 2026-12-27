@@ -1,118 +1,75 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Chart from "./Chart";
-import { call, Cause, Config, day, Ev, GRADE, money, Report, Run, span } from "./api";
+import Console, { Log, usePace } from "./Console";
+import { Answer, byWhom, current, day, GRADE, markdown, money, Run, savedRun, span, useRun, without } from "./api";
+import { go, Link } from "./router";
 
-const PACE = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 550;
+/** The visitor's own investigation. It lives in this browser tab only. */
+export function Live() {
+  const run = useRun(current), [ready, setReady] = useState(false), [back, setBack] = useState(false);
+  useEffect(() => { setBack(current.state.phase === "idle" && current.recall()); setReady(true); }, []);
+  if (!ready) return <Wait />;
+  if (run.phase === "idle") return <section className="plain"><h1 tabIndex={-1}>Nothing to show yet</h1><p className="lead">Investigations stay in your browser tab, so a new tab starts empty.</p>
+    <div className="actions"><Link className="button" to="/new">Use my data</Link><Link className="button quiet" to="/examples">See examples</Link></div></section>;
+  return <View key={back ? "back" : "new"} run={current} instant={back} />;
+}
 
-export default function Investigation({ id, saved = false }: { id: string; saved?: boolean }) {
-  const [cfg, setCfg] = useState<Config | null>(null), [rep, setRep] = useState<Report | null>(null), [ev, setEv] = useState<Ev[]>([]);
-  const [shown, setShown] = useState(0), [err, setErr] = useState(""), [retry, setRetry] = useState(0), [rec, setRec] = useState("");
-  const [mark, setMark] = useState<Record<string, "keep" | "reject">>({}), [note, setNote] = useState("");
-  const last = useRef(0), first = useRef(true);
+const viewers = new Map<string, Run>();
+export function Saved({ id }: { id: string }) {
+  const [err, setErr] = useState(""), [run, setRun] = useState<Run | null>(viewers.get(id) ?? null);
+  useEffect(() => { if (!run) savedRun(id).then(a => { const r = new Run(); r.show(a); viewers.set(id, r); setRun(r); }).catch(e => setErr(e.message)); }, [id]);
+  if (err) return <section className="plain"><h1 tabIndex={-1}>We could not open this</h1><p className="error" role="alert">{err}</p><div className="actions"><Link className="button" to="/examples">Back to examples</Link></div></section>;
+  return run ? <View run={run} /> : <Wait />;
+}
 
-  useEffect(() => {
-    let off = false, t = 0, misses = 0;
-    const tick = async () => {
-      try {
-        const r = await call<Run & { recorded_at?: string }>(saved ? `/recordings/${id}` : `/runs/${id}?after=${last.current}`);
-        if (off) return;
-        misses = 0; setErr(""); setCfg(r.config); setRep(r.report); if (r.recorded_at) setRec(r.recorded_at);
-        // Someone returning to a finished investigation goes straight to the answer.
-        if (first.current && r.report?.stopped && !saved && Date.now() / 1000 - r.events[r.events.length - 1].at > 20) setShown(1e9);
-        first.current = false;
-        if (r.events.length) { const n = r.events[r.events.length - 1].seq; if (n > last.current) { last.current = n; setEv(e => [...e, ...r.events]); } }
-        if (!r.report?.stopped) t = window.setTimeout(tick, 800);
-      } catch (e) {
-        if (off) return;
-        if (++misses >= 4 || first.current) setErr((e as Error).message); else t = window.setTimeout(tick, 1500 * misses);
-      }
-    };
-    tick();
-    return () => { off = true; clearTimeout(t); };
-  }, [id, saved, retry]);
+const Wait = () => <section className="plain"><h1 tabIndex={-1}>Opening the investigation</h1><p className="lead">This takes a moment.</p></section>;
 
-  const lines = useMemo(() => ev.filter(e => e.text), [ev]);
-  useEffect(() => { if (shown < lines.length) { const t = setTimeout(() => setShown(s => s + 1), shown ? PACE : 0); return () => clearTimeout(t); } }, [shown, lines.length]);
-  const done = !!rep?.stopped && shown >= lines.length;
-  // The skip button disappears with the live view, so move keyboard focus to the answer.
-  useEffect(() => { if (done && document.activeElement === document.body) document.querySelector<HTMLElement>("h1")?.focus(); }, [done]);
-  const seen = lines.slice(0, shown);
-  const change = lines[0]?.data.change ?? 0;
-  const gap = [...seen].reverse().find(e => e.type === "judged")?.data.unexplained ?? change;
-  const top = Math.max(1, ...[change, ...lines.filter(e => e.type === "judged").map(e => e.data.unexplained)].map(Math.abs));
+function View({ run: r, instant = false }: { run: Run; instant?: boolean }) {
+  const run = useRun(r), { seen, done, skip } = usePace(run.events, run.phase === "done", 420, instant);
+  useEffect(() => { if (done && (document.activeElement === document.body || !document.activeElement)) document.querySelector<HTMLElement>("h1")?.focus(); }, [done]);
+  if (run.phase === "failed") return <section className="plain"><h1 tabIndex={-1}>We hit a problem</h1><p className="error" role="alert">{run.error}</p>
+    <div className="actions"><Link className="button" to="/new">Start again</Link><Link className="button quiet" to="/examples">See examples</Link></div></section>;
+  if (done && run.answer) return <Result a={run.answer} />;
+  const c = run.config;
+  return <section className="wide"><h1 tabIndex={-1} className="mid">Looking for the reasons</h1>
+    <Console run={run} seen={seen} bar={<p>{c ? <><strong>{c.name}</strong> {span(c.a)} compared with {span(c.b)}</> : "Reading your data"}</p>}
+      foot={<><p>{run.answer?.recorded_at ? `Recorded on ${day(run.answer.recorded_at)} with OpenAI agents, not live.` : run.config?.ai ? "OpenAI agents are working live. This takes about a minute." : "Fixed-rule agents are working live."}</p>
+        <button className="button quiet small" onClick={skip} disabled={run.phase !== "done"}>{run.phase === "done" ? "Skip to the result" : "Agents are working"}</button></>} /></section>;
+}
 
-  const without = (m: typeof mark) => Object.keys(m).filter(k => m[k] === "reject").map(k => "without=" + encodeURIComponent(k)).join("&");
-  const all = useRef<Cause[]>([]);
-  if (rep && !rep.removed.length) all.current = rep.causes;
-  const decide = useCallback(async (k: string, v: "keep" | "reject") => {
-    const m = { ...mark, [k]: v }; setNote("");
-    try { setRep((await call<Run>(`/runs/${id}?after=1000000&${without(m)}`)).report); setMark(m); setNote(v === "reject" ? "Rejected. The remaining amounts were worked out again." : "Kept."); }
-    catch (e) { setNote((e as Error).message); }
-  }, [mark, id]);
-  const forget = async () => {
-    if (!confirm("Delete this investigation and its data? This cannot be undone.")) return;
-    try { await call(`/runs/${id}`, { method: "DELETE" }); location.hash = "/"; } catch (e) { setNote((e as Error).message); }
-  };
-
-  if (err) return <section className="narrow"><h1 tabIndex={-1}>We hit a problem</h1><p className="error" role="alert">{err}</p>
-    <div className="actions"><button className="button" onClick={() => { first.current = true; setErr(""); setRetry(retry + 1); }}>Try again</button><a className="button quiet" href="#/">Start over</a></div></section>;
-  if (!cfg || !rep) return <section className="narrow"><h1 tabIndex={-1}>Getting ready…</h1><p>This takes a few seconds.</p></section>;
-
-  const context = <p className="small">{cfg.name}: {span(cfg.a)}, compared with {span(cfg.b)}. {cfg.note}{saved && <strong> Recorded on {day(rec)}, not live.</strong>}</p>;
-  const log = <ol className="log">{seen.map((e, i) => <li key={e.seq} className={e.type + (e.type === "judged" ? " " + e.data.verdict.grade : "") + (!done && i === seen.length - 1 ? " now" : "")}>{e.text}<Trace e={e} /></li>)}</ol>;
-
-  if (!done) return <section className="live">
-    <div>{context}<h1 tabIndex={-1}>Looking for the reasons</h1>
-      <div className="meter"><span>Still unexplained</span><strong>{money(Math.abs(gap))}</strong>
-        <div role="progressbar" aria-label="Share of the change still unexplained" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((100 * Math.abs(gap)) / top)}><i style={{ width: (100 * Math.abs(gap)) / top + "%" }} /></div>
-        <p className="small">of a {money(Math.abs(change))} {change < 0 ? "drop" : "rise"}. This can grow for a moment when causes pull in opposite directions.</p></div>
-      <button className="button quiet" onClick={() => setShown(1e9)} disabled={!rep.stopped}>{rep.stopped ? "Skip to the result" : "Agents are working…"}</button></div>
-    <div><h2>What the agents are doing</h2>{log}<p className="sr" aria-live="polite">{seen[seen.length - 1]?.text}</p></div>
-  </section>;
-
-  const by = rep.by.map(b => b === "rules" ? "fixed rules, without AI" : `OpenAI ${b}`).join(" and ") || "calendar facts only";
+function Result({ a }: { a: Answer }) {
+  const [mark, setMark] = useState<Record<string, "keep" | "reject">>({}), gone = Object.keys(mark).filter(k => mark[k] === "reject"), rep = without(a, gone), c = a.config;
+  const decide = (k: string, v: "keep" | "reject") => setMark(m => ({ ...m, [k]: v }));
+  const download = () => { const u = URL.createObjectURL(new Blob([markdown(rep, c)], { type: "text/markdown" })), x = document.createElement("a"); x.href = u; x.download = "evidrant-report.md"; x.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+  const pct = a.report.before ? ` (${(100 * Math.abs(rep.change) / Math.abs(a.report.before)).toFixed(1)}%)` : "";
   return <>
-    <section className="result">
-      {context}
-      <h1 tabIndex={-1}>{rep.headline}</h1>
-      <dl className="figures">
+    <section className="wide result">
+      <p className="over">{c.name}, {span(c.a)} compared with {span(c.b)}{a.recorded_at && <em>Recorded {day(a.recorded_at)}, not live</em>}</p>
+      <h1 tabIndex={-1}>{rep.change === 0 ? "The total did not change." : <>The total {rep.change < 0 ? "fell" : "rose"} by {money(Math.abs(rep.change))}{pct}. <span>{rep.unexplained ? `${money(Math.abs(rep.unexplained))} is still unexplained.` : "Everything is accounted for."}</span></>}</h1>
+      <dl className="cells four">
         <div><dt>Backed by evidence</dt><dd>{money(rep.supported, true)}</dd></div>
         <div><dt>Found where, not why</dt><dd>{money(rep.located, true)}</dd></div>
         <div><dt>Could not explain</dt><dd>{money(rep.unexplained, true)}</dd></div>
         <div><dt>Total change</dt><dd>{money(rep.change, true)}</dd></div>
       </dl>
-      <Chart r={rep} />
-      <p className="small">{rep.stopped} Investigated by {by}. Code calculated every amount.{rep.usd > 0 && ` AI cost: $${rep.usd.toFixed(3)}.`}</p>
+      <div className="sheet"><Chart causes={rep.causes.map(x => ({ key: x.key, label: x.title, cents: x.cents }))} unexplained={rep.unexplained} change={rep.change} />
+        <p className="small">{rep.stopped} Investigated by {byWhom(rep.by)}. Code calculated every amount.{rep.usd > 0 && ` AI cost: $${rep.usd.toFixed(3)}.`}</p></div>
     </section>
-    <section><h2>Causes</h2>
-      {!saved && all.current.length > 0 && <p>Keep the ones you agree with. If you reject one, we work out the rest again.</p>}
-      <p aria-live="polite" className="small">{note}</p>
-      {all.current.length === 0 && <p>No cause passed our checks, so we are not going to guess. A longer history or more category columns may help.</p>}
-      <div className="causes">{all.current.map(c0 => {
-        const c = rep.causes.find(x => x.key === c0.key), m = mark[c0.key];
-        return <article key={c0.key} className={c ? "" : "gone"}>
-          <div className="top"><h3>{c0.title}</h3><strong>{c ? money(c.cents, true) : "Rejected"}</strong></div>
-          <p className={"grade " + c0.grade}><span aria-hidden="true">{c0.grade === "supported" ? "✓" : "?"}</span>{GRADE[c0.grade]}</p>
-          <h4>How we know</h4><p>{c0.how_we_know}</p><h4>What would change our mind</h4><p>{c0.would_change_our_mind}</p>
-          {!saved && <div className="actions" role="group" aria-label={"Your decision on " + c0.title}>
-            <button className="button quiet" aria-pressed={m === "keep"} onClick={() => decide(c0.key, "keep")}>Keep</button>
-            <button className="button quiet" aria-pressed={m === "reject"} onClick={() => decide(c0.key, "reject")}>Reject</button></div>}
-        </article>;
-      })}</div>
+    <section className="wide causes"><h2>The causes <span>Keep the ones you agree with. Reject one and the rest is worked out again.</span></h2>
+      <div aria-live="polite">{gone.length > 0 && <p className="tally">You rejected {gone.length}. <strong>{money(Math.abs(rep.unexplained))}</strong> is now unexplained.</p>}</div>
+      {a.report.causes.length === 0 && <p>No cause passed our checks, so we are not going to guess. A longer history or more category columns may help.</p>}
+      {a.report.causes.map(o => { const x = rep.causes.find(y => y.key === o.key);
+        return <article key={o.key} className={x ? "" : "gone"}>
+          <div><h3>{o.title}</h3><p className={"chip " + o.grade}>{GRADE[o.grade]}</p></div>
+          <div><h4>How we know</h4><p>{o.how_we_know}</p></div>
+          <div><h4>What would change our mind</h4><p>{o.would_change_our_mind}</p></div>
+          <div className="call"><strong>{x ? money(x.cents, true) : "Rejected"}</strong>
+            <div role="group" aria-label={"Your decision on " + o.title}><button className="tiny" aria-pressed={mark[o.key] === "keep"} onClick={() => decide(o.key, "keep")}>Keep</button><button className="tiny" aria-pressed={mark[o.key] === "reject"} onClick={() => decide(o.key, "reject")}>Reject</button></div></div>
+        </article>; })}
     </section>
-    <section><div className="actions">
-      {!saved && <a className="button" href={`/api/runs/${id}/report.md?${without(mark)}`} download>Download the report</a>}
-      <a className="button quiet" href="#/setup">Use my data</a>{!saved && <button className="button quiet" onClick={forget}>Delete this investigation</button>}</div>
-      <details><summary>See every step the agents took</summary>{log}</details>
-    </section>
+    <section className="wide"><div className="actions"><button className="button" onClick={download}>Download the report</button><Link className="button quiet" to="/new">Use my data</Link>
+      {!a.recorded_at && <button className="button quiet" onClick={() => { current.forget(); go("/"); }}>Clear this investigation</button>}</div>
+      {c.note && <p className="small">{c.note}</p>}
+      <details className="steps"><summary>See every step the agents took</summary><Log seen={a.events.filter(e => e.text)} /></details></section>
   </>;
-}
-
-function Trace({ e }: { e: Ev }) {
-  const d = e.data, rows: [string, string][] = [];
-  if (e.type === "assigned") for (const [k, v] of Object.entries(d.scores as Record<string, number>)) rows.push([k + " score", v.toFixed(3)]);
-  if (e.type === "found") { rows.push(["worked by", d.by]); for (const s of d.steps) rows.push(["used " + s.tool, s.error ?? JSON.stringify(s.input)]); }
-  if (e.type === "judged") for (const [k, v] of Object.entries(d.verdict.checks)) rows.push([k.replaceAll("_", " "), typeof v === "object" ? JSON.stringify(v) : String(v)]);
-  if (d.usage?.usd) rows.push(["AI cost", "$" + d.usage.usd.toFixed(4)]);
-  return rows.length ? <details className="trace"><summary>Details</summary><dl>{rows.map(([k, v], i) => <div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></details> : null;
 }

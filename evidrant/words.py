@@ -46,18 +46,3 @@ def headline(r: dict) -> str:
         top = max(r["causes"], key=lambda x: abs(x["cents"]))
         out += f" Biggest cause: {top['title'].rstrip('.')} ({money(top['cents'], True)})."
     return out + (f" {money(abs(r['unexplained']))} is still unexplained." if r["unexplained"] else " Everything is accounted for.")
-
-
-def markdown(r: dict, cfg: dict) -> str:
-    safe = lambda s: "".join("\\" + ch if ch in "\\`*_[]<>|#" else ch for ch in str(s).replace("\n", " "))
-    a, b = cfg["a"], cfg["b"]
-    out = [f"# What changed: {safe(cfg['name'])}", "", f"{a[0]} to {a[1]}, compared with {b[0]} to {b[1]}", "", safe(headline(r)), "",
-           "| Cause | Amount | Confidence |", "|---|---:|---|"]
-    out += [f"| {safe(c['title'])} | {money(c['cents'], True)} | {GRADE[c['grade']]} |" for c in r["causes"]]
-    out += [f"| We could not explain | {money(r['unexplained'], True)} | |", f"| **Total change** | **{money(r['change'], True)}** | |", ""]
-    for c in r["causes"]:
-        out += [f"## {safe(c['title'])}", "", f"How we know: {safe(c['how_we_know'])}", "", f"What would change our mind: {safe(c['would_change_our_mind'])}", ""]
-    if r["removed"]:
-        out += ["Causes rejected by the reader: " + safe(", ".join(r["removed"])), ""]
-    who = ", ".join("fixed rules (no AI)" if x == "rules" else x for x in r["by"]) or "calendar facts only"
-    return "\n".join(out + [f"Investigated by: {who}. Amounts are calculated by code, not by AI.", ""])
