@@ -9,8 +9,8 @@ Checked against the hackathon page. Deadline: 31 December 2026, 4:15pm GMT+1. Re
 | Core work made during the hackathon | Done. New code from 26 December 2026 |
 | Outside work credited in the repo | Done: `CREDITS.md` |
 | Outside work credited on Devpost | **To do**: text is in `docs/DEVPOST.md` |
-| No invented metrics or results | Done: figures come from `bench/results/rules.json` |
-| Working agents, not a mockup | Built. **To do**: one real AI run |
+| No invented metrics or results | Done: figures come from `bench/results/rules.json` and `recordings/practice-shop.json` |
+| Working agents, not a mockup | Done: real OpenAI run saved in `recordings/practice-shop.json` |
 | Public live link, opened in a private window | **To do** |
 | Public repo with README | README done. **To do**: publish |
 | Video, 2 to 4 minutes, YouTube or Vimeo | **To do**: script is in `docs/VIDEO.md` |

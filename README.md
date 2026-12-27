@@ -71,7 +71,9 @@ These results use the **fixed-rule agents, not AI**, on 40 datasets that were no
 | Wrong causes accepted | 20 | 30 |
 | Wrong causes called "backed by evidence" | 0 | 1 |
 
-**Where it falls short:** it still accepted 20 wrong causes in 40 datasets, all of them labelled "we found where, not why". The made-up data is also simpler than a real business.
+**With AI agents:** one real run on the example, saved in [recordings/practice-shop.json](recordings/practice-shop.json), used OpenAI's `gpt-6.2-sol`. It found all five planted causes, with an average error of 2.9% in the amounts, accepted no wrong cause, and cost $0.04. This is a single run, so it does not show how often AI does this well.
+
+**Where it falls short:** in the fixed-rule test above, it still accepted 20 wrong causes in 40 datasets, all of them labelled "we found where, not why". The made-up data is also simpler than a real business.
 
 ## Limits
 

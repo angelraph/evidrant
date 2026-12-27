@@ -18,6 +18,8 @@ Our first checks were too easy. In an ordinary month, the system "found" unusual
 ## What we are proud of
 In 40 made-up datasets using fixed-rule agents, it found 99 of 100 planted causes and called no wrong cause proven. It still accepted 20 wrong causes, all labelled "we found where, not why".
 
+In one real run with OpenAI agents, it found all five planted causes for $0.04, with an average error of 2.9% in the amounts. That is a single run, not an average.
+
 ## What we learned
 Adding up is not the same as being right. A breakdown can match the total exactly and still name the wrong cause.
 
