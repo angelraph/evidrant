@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from evidrant import intake
+from evidrant.agents.rules import RuleTeam
 from evidrant.api import Settings, create_app
 from evidrant.practice import practice
 
@@ -101,6 +102,38 @@ def test_daily_cap_counts_runs_in_progress(tmp_path):
     assert r.ai_allowed()
     r.busy["x"] = True
     assert not r.ai_allowed()
+
+
+def test_total_cap_holds_on_a_new_day_and_after_deleting_a_run(tmp_path):
+    r = app(tmp_path, EVIDRANT_AI="auto", OPENAI_API_KEY="test").state.runner
+    assert r.ai_allowed()
+    r.store.create("x", {"source": "practice"})
+    r.store.append("x", "found", {"usage": {"usd": 1.9}})
+    r.store._db.execute("UPDATE spend SET day='2020-01-01'")
+    r.store.delete_run("x")
+    assert r.store.spent_today() == 0 and not r.ai_allowed()
+
+
+def test_paid_ai_needs_the_judge_code(tmp_path):
+    """The team here fails the test if it is ever called without the code."""
+    used = []
+
+    class Paid(RuleTeam):
+        def investigate(self, b):
+            used.append(b.agent)
+            return super().investigate(b)
+
+    cfg = Settings({"EVIDRANT_VAR": str(tmp_path), "OPENAI_API_KEY": "test", "EVIDRANT_AI_CODE": "a/b+c="})
+    with TestClient(create_app(cfg, Paid())) as c:
+        for h in ({}, {"X-AI-Code": "wrong"}):
+            assert c.get("/api/status", headers=h).json()["ai"] is False
+            run = c.post("/api/runs", json={"source": "practice", "ai": True}, headers=h).json()["id"]
+            assert finish(c, run)["config"]["ai"] is False
+        assert not used
+        h = {"X-AI-Code": "a/b+c="}
+        assert c.get("/api/status", headers=h).json()["ai"] is True
+        finish(c, c.post("/api/runs", json={"source": "practice"}, headers=h).json()["id"])
+        assert used
 
 
 def test_run_interrupted_by_a_restart_is_finished_later(tmp_path):

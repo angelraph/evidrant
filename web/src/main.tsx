@@ -6,15 +6,24 @@ import "./style.css";
 import Start from "./Start";
 import Setup from "./Setup";
 import Investigation from "./Investigation";
-import { call, Status } from "./api";
+import { call, keepCode, Status } from "./api";
 
 const here = () => location.hash.replace(/^#\/?/, "").split("/");
+/* A judge link looks like /#/judge/CODE. The part after # is never sent to a server or written in its logs. */
+const takeCode = () => {
+  const [page, ...rest] = here();
+  if (page !== "judge") return false;
+  try { keepCode(decodeURIComponent(rest.join("/"))); } catch { /* A damaged link: fixed rules still work. */ }
+  history.replaceState(null, "", "#/");
+  return true;
+};
+takeCode();
 
 function App() {
   const [at, go] = useState(here);
   const [status, setStatus] = useState<Status | null>(null);
   useEffect(() => {
-    const f = () => { go(here()); scrollTo(0, 0); };
+    const f = () => { if (takeCode()) { location.reload(); return; } go(here()); scrollTo(0, 0); };
     addEventListener("hashchange", f);
     call<Status>("/status").then(setStatus).catch(() => {});
     return () => removeEventListener("hashchange", f);

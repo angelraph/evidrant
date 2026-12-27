@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import logging
 import os
@@ -45,8 +46,10 @@ class Settings:
             env = os.environ
         self.var = Path(env.get("EVIDRANT_VAR", ROOT / "var"))
         self.ai_on = env.get("EVIDRANT_AI", "auto") != "off" and bool(env.get("OPENAI_API_KEY"))
-        self.run_usd = float(env.get("EVIDRANT_RUN_USD", "0.60"))
-        self.day_usd = float(env.get("EVIDRANT_DAY_USD", "10"))
+        self.run_usd = float(env.get("EVIDRANT_RUN_USD", "0.15"))
+        self.day_usd = float(env.get("EVIDRANT_DAY_USD", "0.50"))
+        self.total_usd = float(env.get("EVIDRANT_TOTAL_USD", "2"))
+        self.code = env.get("EVIDRANT_AI_CODE", "")     # When set, only visitors holding the code can use paid AI.
         self.per_hour = int(env.get("EVIDRANT_RUNS_PER_HOUR", "10"))
         self.keep_hours = float(env.get("EVIDRANT_KEEP_HOURS", "24"))
         self.proxy = env.get("EVIDRANT_TRUST_PROXY") == "1"
@@ -74,9 +77,10 @@ class Runner:
         return c
 
     def ai_allowed(self) -> bool:
-        """Reserve a full run's limit for every AI run in progress, so runs side by side cannot pass the daily cap."""
+        """Reserve a full run's limit for every AI run in progress, so runs side by side cannot pass a cap."""
         held = sum(self.busy.values()) * self.cfg.run_usd
-        return self.cfg.ai_on and self.store.spent_today() + held + self.cfg.run_usd <= self.cfg.day_usd
+        need = held + self.cfg.run_usd
+        return self.cfg.ai_on and self.store.spent_today() + need <= self.cfg.day_usd and self.store.spent_ever() + need <= self.cfg.total_usd
 
     def submit(self, run: str) -> None:
         with self.lock:
@@ -198,9 +202,12 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
         if not r.store.allow_visit(kind + hashlib.sha256((cfg.salt + ip).encode()).hexdigest(), n):
             raise HTTPException(429, "You have reached the hourly limit. Please try again later, or open the saved example.")
 
+    def may_use_ai(req: Request) -> bool:
+        return not cfg.code or hmac.compare_digest(req.headers.get("x-ai-code", "").encode(), cfg.code.encode())
+
     @app.get("/api/status")
-    def status():
-        return {"ok": True, "ai": r.ai_allowed(), "ai_configured": cfg.ai_on, "keep_hours": cfg.keep_hours,
+    def status(req: Request):
+        return {"ok": True, "ai": may_use_ai(req) and r.ai_allowed(), "ai_configured": cfg.ai_on, "ai_needs_link": not may_use_ai(req), "keep_hours": cfg.keep_hours,
                 "max_mb": intake.MAX_BYTES // 1024 // 1024, "example": {"a": [str(A.start), str(A.end)], "b": [str(B.start), str(B.end)]}}
 
     @app.post("/api/uploads")
@@ -257,7 +264,7 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
             raise HTTPException(422, str(e)) from None
         limit(req, "run", cfg.per_hour)
         run = uuid.uuid4().hex
-        r.store.create(run, {"source": n.source if n.source in EXAMPLES else _id(n.source), "name": ds.name, "note": ds.note, "ai": n.ai,
+        r.store.create(run, {"source": n.source if n.source in EXAMPLES else _id(n.source), "name": ds.name, "note": ds.note, "ai": n.ai and may_use_ai(req),
                              "a": [str(a.start), str(a.end)], "b": [str(b.start), str(b.end)]})
         r.cache[run] = c
         try:

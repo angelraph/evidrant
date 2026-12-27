@@ -43,6 +43,7 @@
 | Skeptic model unavailable | Code checks still decide. The missing second opinion is recorded |
 | Server restart | The run continues from its last saved step. A step in progress is repeated |
 | Spending limit reached | New runs use fixed rules, and the app says so |
+| Server storage wiped by a restart | The spending count restarts too, so on a public site paid AI also needs a private judge link |
 
 ## Security and privacy
 

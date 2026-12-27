@@ -22,7 +22,7 @@ export default function Start({ status }: { status: Status | null }) {
         <p className="small">No account needed. The example asks why New York taxi revenue rose between January 2024 and January 2025, using 6.3 million real trips.</p>
         <p className="small">Want a test with known answers? <button className="link" onClick={() => example("practice")} disabled={busy}>Try the made-up practice shop</button></p>
         {err && <p className="error" role="alert">{err}</p>}
-        {status && !status.ai && <p className="notice">AI agents are {status.ai_configured ? "resting because today's spending limit was reached" : "switched off on this server"}. Investigations use fixed rules instead, and every check still runs.</p>}
+        {status && !status.ai && <p className="notice">{!status.ai_configured ? "AI agents are switched off on this server." : status.ai_needs_link ? "Live AI agents need a judge link." : "AI agents are resting because the spending limit was reached."} Investigations use fixed rules instead, and every check still runs.</p>}
       </div>
       <Picture />
     </section>

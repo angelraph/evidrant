@@ -71,6 +71,10 @@ class Store:
         with self._lock:
             return self._db.execute("SELECT COALESCE(SUM(usd),0) FROM spend WHERE day=?", (time.strftime("%Y-%m-%d", time.gmtime()),)).fetchone()[0]
 
+    def spent_ever(self) -> float:
+        with self._lock:
+            return self._db.execute("SELECT COALESCE(SUM(usd),0) FROM spend").fetchone()[0]
+
     def allow_visit(self, who: str, limit: int, seconds: int = 3600) -> bool:
         with self.tx() as db:
             db.execute("DELETE FROM visits WHERE at<?", (time.time() - seconds,))

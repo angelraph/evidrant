@@ -12,6 +12,10 @@ services:
       - key: EVIDRANT_TRUST_PROXY
         value: "1"
       - key: EVIDRANT_DAY_USD
-        value: "10"
+        value: "0.50"
+      - key: EVIDRANT_TOTAL_USD
+        value: "2"
+      - key: EVIDRANT_AI_CODE   # Paid AI only runs for people who open /#/judge/<this code>.
+        generateValue: true
       - key: EVIDRANT_RUN_USD
-        value: "0.60"
+        value: "0.15"

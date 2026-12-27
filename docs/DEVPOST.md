@@ -1,5 +1,7 @@
 # Devpost text (draft)
 
+*Note for us, not for Devpost: put the judge link only in a field that judges alone can see, never in public text.*
+
 **Name:** Evidrant
 **Tagline:** Agents that explain why your number moved, and admit what they cannot explain.
 
@@ -16,7 +18,7 @@ Python, FastAPI, DuckDB, SQLite, React and OpenAI's GPT-6.2 Sol. We wrote our ow
 Real data showed us our mistakes. Our Skeptic first rejected New York's new congestion fee, because other prices fell at the same time. It also accepted too many coincidences: search enough groups and something always looks unusual. We fixed both, then measured again on datasets we had not used for tuning.
 
 ## What we are proud of
-It explains a real $9.5 million rise in New York taxi revenue, using 6.3 million trips, and finds the new congestion fee. In 40 made-up datasets using fixed-rule agents, it found all 100 planted causes and accepted 2 wrong ones, neither called proven.
+Using fixed-rule agents, it explains a real $9.5 million rise in New York taxi revenue from 6.3 million trips, including the new congestion fee. In 40 made-up datasets using fixed-rule agents, it found all 100 planted causes and accepted 2 wrong ones, neither called proven.
 
 In one real run with OpenAI agents, it found all five causes planted in our practice shop for $0.04, with an average error of 2.9% in the amounts. That is a single run, not an average.
 
@@ -25,6 +27,11 @@ Adding up is not the same as being right. A breakdown can match the total exactl
 
 ## What's next
 Live data connections and more kinds of cause.
+
+## How to test it
+Open the live link and press **See a real example**. No account is needed. Visitors get fixed-rule agents.
+
+To run the OpenAI agents live, use the private judge link in the testing instructions. We limit it because every AI run costs money.
 
 ## Built with
 See `CREDITS.md`, including AI coding help from Claude Code. Shapley values and placebo tests are established methods.

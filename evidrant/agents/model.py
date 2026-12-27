@@ -19,6 +19,7 @@ PRICES = {"gpt-6.3-astra": (8.0, 40.0, 0.40, 10.0), "gpt-6.2-sol": (2.0, 10.0, 0
           "gpt-6-luna": (0.10, 0.50, 0.01, 0.125)}
 DEAREST = PRICES["gpt-6.3-astra"]     # An unknown model is counted at the highest price, so limits stay safe.
 MAX_TURNS = 5
+MAX_OUT = 4000        # Caps what one call can cost. Calls in the saved run used about 80 tokens on average.
 
 ROLE = {
     "price": "You are the Price specialist. Find where the average amount per item moved. Use mode 'flat' when the change is a similar amount everywhere (such as a fee) and 'percent' when it scales with price. Also check whether the records list a separate fee. If that fee changed, submit it first with kind 'charge' (leave 'where' empty; 'mode' is ignored).",
@@ -100,13 +101,13 @@ class Usage(dict):
 
 class ModelTeam:
     def __init__(self, client: openai.OpenAI | None = None, effort: str = "medium"):
-        self.client = client or openai.OpenAI(timeout=90.0, max_retries=2)
+        self.client = client or openai.OpenAI(timeout=90.0, max_retries=1)
         self.effort, self.rules = effort, RuleTeam()
 
     def _call(self, usage: Usage, **kw):
         try:
             # store=False: OpenAI keeps no copy for later use, so we send the history ourselves each turn.
-            r = self.client.responses.create(model=MODEL, store=False, max_output_tokens=25000, reasoning={"effort": self.effort}, **kw)
+            r = self.client.responses.create(model=MODEL, store=False, max_output_tokens=MAX_OUT, reasoning={"effort": self.effort}, **kw)
         except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
             raise AgentFailure("no_access", "The AI service refused our key.", usage) from e
         except openai.RateLimitError as e:

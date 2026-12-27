@@ -43,8 +43,10 @@ OPENAI_API_KEY=your-key-here
 |---|---|---|
 | `EVIDRANT_AI` | `auto` | `auto` uses AI when `OPENAI_API_KEY` is set. `off` uses rules only |
 | `EVIDRANT_MODEL` | `gpt-6.2-sol` | The OpenAI model |
-| `EVIDRANT_RUN_USD` | `0.60` | An investigation starts no new round after spending this much |
-| `EVIDRANT_DAY_USD` | `10` | No new AI investigation starts if it could pass this daily amount |
+| `EVIDRANT_RUN_USD` | `0.15` | An investigation starts no new round after spending this much |
+| `EVIDRANT_DAY_USD` | `0.50` | No new AI investigation starts if it could pass this daily amount |
+| `EVIDRANT_TOTAL_USD` | `2` | The same, over the whole life of the database |
+| `EVIDRANT_AI_CODE` | none | When set, AI only runs for visitors who open `/#/judge/<code>`. Everyone else gets fixed rules |
 | `EVIDRANT_RUNS_PER_HOUR` | `10` | Investigations per visitor per hour |
 | `EVIDRANT_KEEP_HOURS` | `24` | When data and investigations are deleted |
 

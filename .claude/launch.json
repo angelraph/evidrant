@@ -1,1 +1,4 @@
-{"version":"0.0.1","configurations":[{"name":"evidrant","runtimeExecutable":".venv/Scripts/python.exe","runtimeArgs":["-m","uvicorn","evidrant.api:create_app","--factory","--port","8000"],"port":8000},{"name":"evidrant-no-ai","runtimeExecutable":"cmd","runtimeArgs":["/c","set EVIDRANT_AI=off&& .venv\\Scripts\\python.exe -m uvicorn evidrant.api:create_app --factory --port 8000"],"port":8000}]}
+{"version":"0.0.1","configurations":[
+{"name":"evidrant","runtimeExecutable":".venv/Scripts/python.exe","runtimeArgs":["-m","uvicorn","evidrant.api:create_app","--factory","--port","8000"],"port":8000},
+{"name":"evidrant-no-ai","runtimeExecutable":"cmd","runtimeArgs":["/c","set EVIDRANT_AI=off&& .venv\\Scripts\\python.exe -m uvicorn evidrant.api:create_app --factory --port 8000"],"port":8000},
+{"name":"evidrant-judge-link","runtimeExecutable":"cmd","runtimeArgs":["/c","set OPENAI_API_KEY=not-a-key&& set EVIDRANT_AI_CODE=local/check=&& .venv\\Scripts\\python.exe -m uvicorn evidrant.api:create_app --factory --port 8000"],"port":8000}]}

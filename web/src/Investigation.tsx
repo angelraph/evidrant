@@ -34,6 +34,8 @@ export default function Investigation({ id, saved = false }: { id: string; saved
   const lines = useMemo(() => ev.filter(e => e.text), [ev]);
   useEffect(() => { if (shown < lines.length) { const t = setTimeout(() => setShown(s => s + 1), shown ? PACE : 0); return () => clearTimeout(t); } }, [shown, lines.length]);
   const done = !!rep?.stopped && shown >= lines.length;
+  // The skip button disappears with the live view, so move keyboard focus to the answer.
+  useEffect(() => { if (done && document.activeElement === document.body) document.querySelector<HTMLElement>("h1")?.focus(); }, [done]);
   const seen = lines.slice(0, shown);
   const change = lines[0]?.data.change ?? 0;
   const gap = [...seen].reverse().find(e => e.type === "judged")?.data.unexplained ?? change;
