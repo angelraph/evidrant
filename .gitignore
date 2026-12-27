@@ -11,3 +11,6 @@ var/
 data/raw/
 .pytest_cache/
 .hypothesis/
+
+.vercel
+.env*

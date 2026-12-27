@@ -97,8 +97,8 @@ const QA: [string, string, [string, ReactNode][]][] = [
     ["What happens when I reject a cause?", "The remaining causes are measured again without it, and the unexplained part changes. The total stays the same."]]],
   ["ai", "AI and accuracy", [
     ["Does AI calculate the amounts?", "No. Code calculates every amount. AI can only suggest causes from a fixed set of types."],
-    ["Which AI does it use?", "OpenAI's GPT-6.2 Sol. A fixed-rule version of each agent takes over if AI is off or fails, and the page tells you which one worked."],
-    ["Why do most visitors get fixed rules?", "Every AI run costs money. So live AI needs a judge link, and everyone can replay the recorded AI runs."],
+    ["Which AI does it use?", "The saved runs used OpenAI's GPT-6.2 Sol. Live runs may use a smaller, cheaper OpenAI model, and the result page names the one that worked. A fixed-rule version of each agent takes over if AI is off or fails."],
+    ["Can I run the AI agents live?", "Yes, whenever AI is switched on. The Examples page shows the button. Every AI run costs us money, so there are limits per visitor and per day. When a limit is reached, fixed rules take over."],
     ["How accurate is it?", <>See the <Link to="/accuracy">accuracy page</Link>. It includes the mistakes and what we have not tested.</>]]],
   ["privacy", "Your data", [
     ["Do you keep my file?", "No. It is read to answer your request and then deleted. The answer stays in your browser tab."],
@@ -137,7 +137,7 @@ export const Terms = () => <Paper title="Terms of use." lead="Plain rules for a 
 
 export const Credits = () => <Paper title="Credits." lead="The work and data that Evidrant builds on.">
   <h2>Data</h2><ul><li><Out href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">New York City TLC trip records</Out>, October 2023 to March 2025, summarised into daily totals. The city does not promise that they are accurate. The City of New York does not endorse this project.</li><li><Out href="https://open-meteo.com/">Weather data by Open-Meteo.com</Out>, under <Out href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Out>, unchanged.</li><li>The practice shop is made up by our own code.</li></ul>
-  <h2>AI</h2><p>The product's AI agents use GPT-6.2 Sol by OpenAI. Claude Code by Anthropic helped design, write and test the project under the team's direction.</p>
+  <h2>AI</h2><p>The product's AI agents use GPT models by OpenAI. The saved runs used GPT-6.2 Sol. Claude Code by Anthropic helped design, write and test the project under the team's direction.</p>
   <h2>Design study</h2><p>We studied the public websites of Stripe, Linear and Attio to learn how they structure pages. No code, text or artwork was copied from them.</p>
   <h2>Open source</h2><p>FastAPI, Pydantic, DuckDB, pandas, NumPy, React, Vite and the Hanken Grotesk typeface. The full list with licences is in the <Out href={REPO + "/blob/main/CREDITS.md"}>code repository</Out>.</p></Paper>;
 

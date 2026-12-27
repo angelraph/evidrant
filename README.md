@@ -48,13 +48,14 @@ OPENAI_API_KEY=your-key-here
 | `EVIDRANT_RUN_USD` | `0.15` | An investigation starts no new round after spending this much |
 | `EVIDRANT_DAY_USD` | `0.50` | No new AI investigation starts if it could pass this daily amount |
 | `EVIDRANT_TOTAL_USD` | `2` | The same, over the whole life of the database |
-| `EVIDRANT_AI_CODE` | none | When set, AI only runs for visitors who open `/judge#<code>`. Everyone else gets fixed rules. On Vercel, AI stays off without it |
+| `EVIDRANT_AI_CODE` | none | When set, AI only runs for visitors who open `/judge#<code>`. Everyone else gets fixed rules |
+| `EVIDRANT_PUBLIC_AI` | none | On Vercel, AI stays off until this is `1` or a judge code is set |
 | `EVIDRANT_RUNS_PER_HOUR` | `120` | Investigations per visitor per hour |
-| `EVIDRANT_AI_RUNS_PER_HOUR` | `10` | AI investigations per visitor per hour |
+| `EVIDRANT_AI_RUNS_PER_HOUR` | `5` | AI investigations per visitor per hour |
 | `EVIDRANT_TRUST_PROXY` | none | Set to `1` only behind Cloudflare, to read the visitor's address from its header |
 | `EVIDRANT_SALT` | random | Scrambles visitor addresses. Set a fixed value if you run several servers |
 
-To put it online, run `vercel deploy --prod`. The settings are in `vercel.json`. A `Dockerfile` is also included, but we have not tested it.
+To put it online, run `./deploy.ps1`. It builds the website, copies it to `public`, and runs `vercel deploy --prod`. The settings are in `vercel.json`. A `Dockerfile` is also included, but we have not tested it.
 
 ## Test it
 
@@ -111,6 +112,6 @@ Letting the unexplained part choose the next agent did not make the amounts more
 - It cannot find a cause that left no trace in the data.
 - "Backed by evidence" means a cause passed our checks. It is not proof.
 - Learning an outside factor needs at least 56 days of history outside the second period.
-- On Vercel, a file must be under 4.5 MB after the browser compresses it, and spending counters restart when the server does. That is why paid AI also needs a private code there.
+- On Vercel, a file must be under 4.5 MB after the browser compresses it, and spending counters restart when the server does. So the limit that truly protects your money is OpenAI's own: put the key in its own OpenAI project and switch on **Enforce a hard limit**.
 
 Credits: [CREDITS.md](CREDITS.md)

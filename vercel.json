@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm --prefix web ci --no-audit --no-fund && npm --prefix web run build && rm -rf public && cp -r web/dist public",
+  "framework": "fastapi",
+  "buildCommand": "test -f public/index.html",
   "cleanUrls": true,
-  "functions": { "server.py": { "maxDuration": 300, "excludeFiles": "{web/**,bench/**,tests/**,docs/**,recordings/**,.claude/**}" } },
+  "functions": { "server.py": { "maxDuration": 300, "includeFiles": "public/404.html", "excludeFiles": "{web/**,bench/**,tests/**,docs/**,recordings/**,.claude/**}" } },
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "Content-Security-Policy", "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" },

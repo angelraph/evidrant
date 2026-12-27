@@ -29,9 +29,7 @@ Adding up is not the same as being right. A breakdown can match the total exactl
 Live data connections and more kinds of cause.
 
 ## How to test it
-Open https://evidrant.vercel.app and pick two months under **Watch it investigate**. No account is needed. Visitors get fixed-rule agents. The Examples page replays our recorded OpenAI runs.
-
-To run the OpenAI agents live, use the private judge link in the testing instructions. We limit it because every AI run costs money.
+Open https://evidrant.vercel.app and pick two months under **Watch it investigate**. No account is needed. The first page uses fixed-rule agents. The Examples page replays our recorded OpenAI runs, and has a button to run them live while AI is switched on. We limit live AI because every run costs money.
 
 ## Built with
 See `CREDITS.md`, including AI coding help from Claude Code. Shapley values and placebo tests are established methods.

@@ -55,10 +55,10 @@ class Settings:
         self.day_usd = float(env.get("EVIDRANT_DAY_USD", "0.50"))
         self.total_usd = float(env.get("EVIDRANT_TOTAL_USD", "2"))
         self.code = env.get("EVIDRANT_AI_CODE", "")     # When set, only visitors holding the code can use paid AI.
-        if self.vercel and not self.code:
-            self.ai_on = False      # Counters there do not survive a restart, so paid AI is never open to everyone.
+        if self.vercel and not self.code and env.get("EVIDRANT_PUBLIC_AI") != "1":
+            self.ai_on = False      # Counters there do not survive a restart, so opening paid AI to everyone must be a clear choice.
         self.per_hour = int(env.get("EVIDRANT_RUNS_PER_HOUR", "120"))
-        self.ai_per_hour = int(env.get("EVIDRANT_AI_RUNS_PER_HOUR", "10"))
+        self.ai_per_hour = int(env.get("EVIDRANT_AI_RUNS_PER_HOUR", "5"))
         self.proxy = env.get("EVIDRANT_TRUST_PROXY") == "1"
         self.salt = env.get("EVIDRANT_SALT", uuid.uuid4().hex)
 
@@ -268,6 +268,8 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
                 return FileResponse(files[name], headers={"Cache-Control": fresh})
         if "404.html" in files:
             return FileResponse(files["404.html"], 404)
+        if cfg.vercel:
+            return PlainTextResponse("We could not find that page.", 404)
         return PlainTextResponse("The web app has not been built. Run: npm --prefix web run build", 503)
 
     return app

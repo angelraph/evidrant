@@ -4,7 +4,7 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 
 **AI coding help:** Claude Code (Claude Opus 5.6) helped design, write and test this project under the team's direction.
 
-**AI model in the product:** GPT-6.2 Sol by OpenAI, through the official API.
+**AI model in the product:** GPT models by OpenAI, through the official API. The saved runs used GPT-6.2 Sol.
 
 | Open source | Licence |
 |---|---|

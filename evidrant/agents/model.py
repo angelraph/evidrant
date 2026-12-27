@@ -111,7 +111,7 @@ class ModelTeam:
         except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
             raise AgentFailure("no_access", "The AI service refused our key.", usage) from e
         except openai.RateLimitError as e:
-            if e.code == "insufficient_quota":
+            if e.code == "insufficient_quota" or str(e.code).endswith("_spend_limit_exceeded"):
                 raise AgentFailure("no_credit", "The AI account has no credit left.", usage) from e
             raise AgentFailure("rate_limited", "The AI service is busy.", usage) from e
         except openai.APITimeoutError as e:

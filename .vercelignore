@@ -8,7 +8,4 @@
 __pycache__
 var
 data/raw
-web/node_modules
-web/dist
-web/build
-public
+web

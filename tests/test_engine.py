@@ -169,7 +169,7 @@ NO = reply({"type": "message", "id": "m", "role": "assistant", "status": "comple
 
 
 @pytest.mark.parametrize("fault,kind", [
-    ((429, "rate_limit_exceeded"), "rate_limited"), ((429, "insufficient_quota"), "no_credit"), ((401, "invalid_api_key"), "no_access"),
+    ((429, "rate_limit_exceeded"), "rate_limited"), ((429, "insufficient_quota"), "no_credit"), ((429, "project_spend_limit_exceeded"), "no_credit"), ((401, "invalid_api_key"), "no_access"),
     ((500, None), "service_error"), (httpx2.ReadTimeout("x"), "timeout"), (httpx2.ConnectError("x"), "offline"), (NO, "refusal"),
     (reply(status="incomplete", why="max_output_tokens"), "max_output_tokens"),
 ])

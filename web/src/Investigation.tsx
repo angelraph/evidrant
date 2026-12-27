@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Chart from "./Chart";
 import Console, { Log, usePace } from "./Console";
-import { Answer, byWhom, current, day, GRADE, markdown, money, Run, savedRun, span, useRun, without } from "./api";
+import { Answer, byWhom, current, status, Status, day, GRADE, markdown, money, Run, savedRun, span, useRun, without } from "./api";
 import { go, Link } from "./router";
 
 /** The visitor's own investigation. It lives in this browser tab only. */
@@ -33,7 +33,7 @@ function View({ run: r, instant = false }: { run: Run; instant?: boolean }) {
   const c = run.config;
   return <section className="wide"><h1 tabIndex={-1} className="mid">Looking for the reasons</h1>
     <Console run={run} seen={seen} bar={<p>{c ? <><strong>{c.name}</strong> {span(c.a)} compared with {span(c.b)}</> : "Reading your data"}</p>}
-      foot={<><p>{run.answer?.recorded_at ? `Recorded on ${day(run.answer.recorded_at)} with OpenAI agents, not live.` : run.config?.ai ? "OpenAI agents are working live. This takes about a minute." : "Fixed-rule agents are working live."}</p>
+      foot={<><p>{run.answer?.recorded_at ? `Replaying a real OpenAI run saved on ${day(run.answer.recorded_at)}.` : run.config?.ai ? "OpenAI agents are working live. This takes about a minute." : "Fixed-rule agents are working live."}</p>
         <button className="button quiet small" onClick={skip} disabled={run.phase !== "done"}>{run.phase === "done" ? "Skip to the result" : "Agents are working"}</button></>} /></section>;
 }
 
@@ -44,8 +44,9 @@ function Result({ a }: { a: Answer }) {
   const pct = a.report.before ? ` (${(100 * Math.abs(rep.change) / Math.abs(a.report.before)).toFixed(1)}%)` : "";
   return <>
     <section className="wide result">
-      <p className="over">{c.name}, {span(c.a)} compared with {span(c.b)}{a.recorded_at && <em>Recorded {day(a.recorded_at)}, not live</em>}</p>
+      <p className="over">{c.name}, {span(c.a)} compared with {span(c.b)}{a.recorded_at && <em>Saved AI run, {day(a.recorded_at)}</em>}</p>
       <h1 tabIndex={-1}>{rep.change === 0 ? "The total did not change." : <>The total {rep.change < 0 ? "fell" : "rose"} by {money(Math.abs(rep.change))}{pct}. <span>{rep.unexplained ? `${money(Math.abs(rep.unexplained))} is still unexplained.` : "Everything is accounted for."}</span></>}</h1>
+      {a.recorded_at && <div className="replay"><LiveNow a={a} /></div>}
       <dl className="cells four">
         <div><dt>Backed by evidence</dt><dd>{money(rep.supported, true)}</dd></div>
         <div><dt>Found where, not why</dt><dd>{money(rep.located, true)}</dd></div>
@@ -67,9 +68,18 @@ function Result({ a }: { a: Answer }) {
             <div role="group" aria-label={"Your decision on " + o.title}><button className="tiny" aria-pressed={mark[o.key] === "keep"} onClick={() => decide(o.key, "keep")}>Keep</button><button className="tiny" aria-pressed={mark[o.key] === "reject"} onClick={() => decide(o.key, "reject")}>Reject</button></div></div>
         </article>; })}
     </section>
-    <section className="wide"><div className="actions"><button className="button" onClick={download}>Download the report</button><Link className="button quiet" to="/new">Use my data</Link>
+    <section className="wide"><div className="actions"><button className={a.recorded_at ? "button quiet" : "button"} onClick={download}>Download the report</button><Link className="button quiet" to="/new">Use my data</Link>
       {!a.recorded_at && <button className="button quiet" onClick={() => { current.forget(); go("/"); }}>Clear this investigation</button>}</div>
       {c.note && <p className="small">{c.note}</p>}
       <details className="steps"><summary>See every step the agents took</summary><Log seen={a.events.filter(e => e.text)} /></details></section>
   </>;
+}
+
+/** Uses AI when it is on and within its limits, otherwise the free fixed rules, and says which before the click. */
+function LiveNow({ a }: { a: Answer }) {
+  const [s, setS] = useState<Status | null>(null), source = a.config.name.includes("taxi") ? "taxi" : "practice";
+  useEffect(() => { status().then(setS).catch(() => {}); }, []);
+  const start = (ai: boolean) => { current.start({ source, ai }); go("/run"); };
+  return <><p>{s?.ai ? "This is a saved run. Ask the OpenAI agents the same question now, live. It can take about a minute, and the answer may differ." : "This is a saved run. Ask the same question now, live, with our free fixed-rule agents. The answer may differ."}</p>
+    <button className="button small" onClick={() => start(!!s?.ai)}>{s?.ai ? "Run it live with AI" : "Run it live"}</button></>;
 }

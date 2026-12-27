@@ -12,7 +12,7 @@ Checked against the hackathon page. Deadline: 31 December 2026, 4:15pm GMT+1. Re
 | Outside work credited on Devpost | **To do**: text is in `docs/DEVPOST.md` |
 | No invented metrics or results | Done: figures come from `bench/results/rules.json` and `recordings/` |
 | Working agents, not a mockup | Done: two real OpenAI runs saved in `recordings/` |
-| Public live link, opened in a private window | **To do** |
-| Public repo with README | README done. **To do**: publish |
+| Public live link | Done: https://evidrant.vercel.app opens without signing in. Open it once more before submitting |
+| Public repo with README | Done: https://github.com/angelraph/evidrant |
 | Video, 2 to 4 minutes, YouTube or Vimeo | **To do**: script is in `docs/VIDEO.md` |
 | Architecture and setup summary | Done: `docs/ARCHITECTURE.md`, `README.md` |

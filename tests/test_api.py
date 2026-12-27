@@ -132,9 +132,9 @@ def test_total_cap_holds_on_a_new_day(tmp_path):
     assert g.store.spent_today() == 0 and not g.ai_allowed()
 
 
-def test_vercel_never_offers_paid_ai_without_a_code(tmp_path):
+def test_vercel_only_offers_paid_ai_by_clear_choice(tmp_path):
     env = {"EVIDRANT_VAR": str(tmp_path), "OPENAI_API_KEY": "test", "VERCEL": "1"}
-    assert not Settings(env).ai_on and Settings({**env, "EVIDRANT_AI_CODE": "x"}).ai_on
+    assert not Settings(env).ai_on and Settings({**env, "EVIDRANT_AI_CODE": "x"}).ai_on and Settings({**env, "EVIDRANT_PUBLIC_AI": "1"}).ai_on
 
 
 class Paid(RuleTeam):

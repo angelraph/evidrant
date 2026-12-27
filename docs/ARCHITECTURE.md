@@ -44,7 +44,7 @@
 | Skeptic model unavailable | Code checks still decide. The missing second opinion is recorded |
 | Connection drops, or the server restarts | The browser sends back the steps it has, and the run continues from there. A step in progress is repeated |
 | Spending limit reached | New runs use fixed rules, and the app says so |
-| Server storage wiped by a restart | The spending count restarts too, so on Vercel paid AI is off unless a private judge code is set |
+| Server storage wiped by a restart | The spending count restarts too, so on Vercel paid AI is off until the owner turns it on. A hard limit on the OpenAI project is the final stop, and fixed rules take over when it is reached |
 
 ## Security and privacy
 
