@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
+import Blind from "./Blind";
 import Home from "./Home";
 import Logo from "./Logo";
 import Setup from "./Setup";
@@ -10,6 +11,7 @@ import { go, Link, usePath } from "./router";
 /** address: [title, description, page] */
 export const PAGES: Record<string, [string, string, () => ReactNode]> = {
   "/": ["Evidrant: find out why your number moved", "AI agents trace a change in sales to its causes, show their evidence, and say what they cannot explain.", () => <Home />],
+  "/blind-test": ["Blind test", "Hide a change in a shop, seal it, and see whether the agents find it.", () => <Blind />],
   "/how-it-works": ["How it works", "The unexplained part of a change decides which agent works next, and when to stop.", () => <How />],
   "/agents": ["The agents", "Six agents, each with one job, its own tools, and no way to state an amount.", () => <Agents />],
   "/examples": ["Examples", "Replay recorded AI investigations on real taxi data and a made-up shop, or run your own.", () => <Examples />],
@@ -29,8 +31,8 @@ export const PAGES: Record<string, [string, string, () => ReactNode]> = {
 };
 export const titleOf = (p: string) => p === "/" ? PAGES["/"][0] : `${(PAGES[p] ?? PAGES["/404"])[0]} | Evidrant`;
 
-const NAV = [["/how-it-works", "How it works"], ["/agents", "Agents"], ["/examples", "Examples"], ["/accuracy", "Accuracy"], ["/faq", "FAQ"]];
-const FOOT: [string, string[][]][] = [["Product", [["/how-it-works", "How it works"], ["/agents", "Agents"], ["/examples", "Examples"], ["/accuracy", "Accuracy"]]],
+const NAV = [["/blind-test", "Blind test"], ["/how-it-works", "How it works"], ["/examples", "Examples"], ["/accuracy", "Accuracy"], ["/faq", "FAQ"]];
+const FOOT: [string, string[][]][] = [["Product", [["/blind-test", "Blind test"], ["/how-it-works", "How it works"], ["/agents", "Agents"], ["/examples", "Examples"], ["/accuracy", "Accuracy"]]],
   ["Help", [["/new", "Use my data"], ["/guide", "Prepare your file"], ["/faq", "Questions"]]], ["Evidrant", [["/about", "About"], ["/credits", "Credits"], ["/privacy", "Privacy"], ["/terms", "Terms"]]]];
 
 export default function App({ path }: { path: string }) {

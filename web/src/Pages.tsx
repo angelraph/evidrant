@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import agents from "./data/agents.json";
 import bench from "./data/bench.json";
+import blind from "./data/blind.json";
 import examples from "./data/examples.json";
 import Chart from "./Chart";
 import { current, status, Status } from "./api";
@@ -52,6 +53,8 @@ export function Examples() {
     <section className="wide note"><p className="small">Recorded runs are real and unedited. Each was run once: the taxi run cost $0.058 and the shop run cost $0.037. {s?.ai_needs_link && s.ai_configured && "Running OpenAI agents live needs a judge link, because every run costs money."}</p></section></>;
 }
 
+export const Sizes = () => <div className="scroll" tabIndex={0} role="region" aria-label="Results by size of change"><table className="data sizes"><thead><tr><th scope="col">Size of the hidden change</th><th scope="col">Found</th><th scope="col"><span className="sr">Share found</span></th></tr></thead><tbody>
+  {Object.entries(blind.by_size).map(([k, v]) => <tr key={k}><th scope="row">{k.replace("-", " to ")}</th><td>{v.found} of {v.hidden}</td><td><i style={{ width: `${100 * v.found / v.hidden}%` }} /></td></tr>)}</tbody></table></div>;
 const n = (r: typeof bench.remainder) => r.false_causes_when_planted + r.false_causes_when_nothing_happened;
 export const Accuracy = () => <Indexed title="Accuracy." lead="What we tested, what went wrong, and what we have not shown." parts={[
   { id: "hidden", name: "Hidden causes", body: <><p>Real data has no answer sheet. So we made {bench.remainder.datasets} datasets that were not used for tuning, hid causes in half of them, and left the other half without any.</p>
@@ -61,7 +64,11 @@ export const Accuracy = () => <Indexed title="Accuracy." lead="What we tested, w
       <tr><th scope="row">Wrong causes accepted</th><td>{n(bench.remainder)}</td><td>{n(bench.round_robin)}</td></tr>
       <tr><th scope="row">Wrong causes called proven</th><td>{bench.remainder.false_called_proven}</td><td>{bench.round_robin.false_called_proven}</td></tr>
       <tr><th scope="row">Agent turns used</th><td>{bench.remainder.agent_turns}</td><td>{bench.round_robin.agent_turns}</td></tr></tbody></table></div>
-    <p>Letting the gap choose the next agent did not make amounts more accurate. It needed fewer turns and accepted fewer wrong causes.</p></> },
+    <p>In this test, letting the gap choose the next agent gave smaller errors, needed fewer turns and accepted fewer wrong causes.</p></> },
+  { id: "blind", name: "Small changes", body: <><p>We ran the <Link to="/blind-test">blind test</Link> {blind.tests} times on new shops, with up to three random changes hidden in each. The agents found {blind.found} of {blind.hidden}. Small changes are easy to miss, and this table shows how easy.</p>
+    <Sizes />
+    <p>When they found a change, the amount was off by {(100 * blind.amount_error_when_found).toFixed(1)}% on average. They also accepted a wrong cause in {blind.tests_with_a_wrong_cause} of the {blind.tests} tests. {blind.wrong_called_proven === 0 && "None of those was called proven."}</p>
+    <p>This test exposed a weakness: the Skeptic used to accept price moves as small as 0.4% when other months were very steady. We fixed that, then measured on shops we had not used for the fix.</p></> },
   { id: "real", name: "A check on real data", body: <><p>New York added a congestion fee for trips in part of Manhattan in January 2025. Its amount is in the city's own records, so we can check that part of the answer.</p>
     <p>The trips add up to $1,684,862 in fees. The fixed-rule agents credit the fee with $1,544,266. The rest is not missing: there were also more trips, so part of that money is shared with "more trips".</p></> },
   { id: "ai", name: "With OpenAI agents", body: <><p>We ran the OpenAI agents once on each example and saved both runs.</p><ul><li><Link to="/saved/practice-shop">Made-up shop</Link>: found all five hidden causes, with an average error of 2.9% in the amounts, and accepted no wrong cause. We made the Skeptic stricter after this run.</li><li><Link to="/saved/new-york-taxis">New York taxis</Link>: found the congestion fee and the rise in app-booked trips. $457,786 stayed unexplained.</li></ul><p>Two runs do not show how often AI does this well.</p></> },
@@ -88,6 +95,7 @@ const QA: [string, string, [string, ReactNode][]][] = [
     ["What does Evidrant do?", "It explains why a total changed between two periods. You get a list of causes with amounts, how sure we are of each, and the part nobody can explain."],
     ["Do I need an account?", "No. You can use it straight away."],
     ["What kind of file do I need?", <>A CSV with a date column and an amount column. The <Link to="/guide">file guide</Link> has the details and a sample.</>],
+    ["How do I know the demo is not staged?", <>Take the <Link to="/blind-test">blind test</Link>. You hide the changes, and the agents have to find them.</>],
     ["Can I try it without a file?", <>Yes. Pick two months on the <Link to="/#live">first page</Link>, or open an <Link to="/examples">example</Link>.</>]]],
   ["answers", "Understanding answers", [
     ["What does \"backed by evidence\" mean?", "The cause passed our checks against other days or periods, or it is a plain fact such as the calendar. It is strong support, not absolute proof."],

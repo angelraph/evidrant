@@ -4,16 +4,19 @@ export type Grade = "supported" | "located" | "rejected";
 export type Cause = { key: string; kind: string; title: string; cents: number; grade: Grade; how_we_know: string; would_change_our_mind: string; checks: Record<string, unknown>; agent: string };
 export type Report = { before: number; after: number; change: number; causes: Cause[]; supported: number; located: number; unexplained: number; stopped: string | null; by: string[]; usd: number; rounds: number; removed: string[]; headline: string };
 export type Ev = { seq: number; at: number; type: string; text: string; data: any };
-export type Config = { source: string; name: string; note: string; a: [string, string]; b: [string, string]; ai: boolean };
+export type Config = { source: string; name: string; note: string; a: [string, string]; b: [string, string]; ai: boolean; seal?: string };
 export type Variant = { cents: Record<string, number>; supported: number; located: number; unexplained: number; stopped: string };
-export type Answer = { config: Config; events: Ev[]; report: Report; variants: Record<string, Variant>; ms?: number; recorded_at?: string };
+export type Hide = { kind: "price" | "volume"; where: string; percent: number } | { kind: "closed"; days: number } | { kind: "rain" };
+export type Opened = { opened: string; seal: string; hidden: { key: string; label: string; true_cents: number; found: boolean; cents: number | null; grade: Grade | null }[];
+  also: { key: string; title: string; cents: number; grade: Grade; real: boolean; true_cents: number | null }[] };
+export type Answer = { blind?: Opened; config: Config; events: Ev[]; report: Report; variants: Record<string, Variant>; ms?: number; recorded_at?: string };
 export type Status = { ai: boolean; ai_configured: boolean; ai_needs_link: boolean; max_mb: number; max_sent_mb: number };
 export type Column = { name: string; dates: Record<string, [string, string]>; number: boolean; distinct: number; sample: string[] };
 export type Upload = { rows: number; columns: Column[]; formats: Record<string, string>; date_is_ambiguous: boolean;
   suggest: { date: string; date_format: string; amount: string; count: string | null; fee: string | null; groups: string[] } };
 export type Columns = Upload["suggest"] & { factors: string[] };
 export type Built = { rows: number; skipped_rows: number; days: number; periods: { a: [string, string]; b: [string, string]; first: string; last: string } };
-export type Spec = { source: "taxi" | "practice" | "file"; columns?: Columns; a?: [string, string]; b?: [string, string]; ai?: boolean };
+export type Spec = { source: "taxi" | "practice" | "file" | "blind"; hide?: Hide[]; columns?: Columns; a?: [string, string]; b?: [string, string]; ai?: boolean };
 
 const CODE = "evidrant-ai-code", LAST = "evidrant-last-run";
 const keep = (k: string, v?: string): string => { try { if (v !== undefined) sessionStorage.setItem(k, v); return sessionStorage.getItem(k) ?? ""; } catch { return ""; } };
@@ -62,6 +65,8 @@ export class Run {
     const mine = this.stop = new AbortController();
     this.set({ ...EMPTY, phase: "running", spec, events: have });
     for (let tries = 0; ; tries++) {
+      // Every blind test is a new shop, so a dropped one starts again.
+      if (tries && spec.source === "blind") this.set({ config: null, events: [] });
       try {
         const parts: Record<string, string | Blob> = { spec: JSON.stringify({ ...spec, log: this.state.events }) };
         if (file) parts.file = file;
@@ -87,7 +92,7 @@ export class Run {
     if (m.config) this.set({ config: m.config });
     if (m.event) this.set({ events: [...this.state.events, m.event] });
     if (m.error) this.set({ phase: "failed", error: m.error });
-    if (m.report) this.set({ phase: "done", answer: { config: this.state.config!, events: this.state.events, report: m.report, variants: m.variants, ms: m.ms } });
+    if (m.report) this.set({ phase: "done", answer: { config: this.state.config!, events: this.state.events, report: m.report, variants: m.variants, ms: m.ms, blind: m.blind } });
     if (this.remember && this.state.answer) keep(LAST, JSON.stringify(this.state.answer));
   }
   /** After a page refresh, the answer comes back from this browser tab. Nothing is kept on the server. */

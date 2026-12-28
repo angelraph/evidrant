@@ -8,7 +8,7 @@ Checked against the hackathon page. Deadline: 31 December 2026, 4:15pm GMT+1. Re
 | 1 to 4 people, one entry each, all listed on Devpost | **To do** |
 | Core work made during the hackathon | Done. New code from 26 December 2026 |
 | Outside work credited in the repo | Done: `CREDITS.md` |
-| Logo made by the team in December 2026, or credited | **To do**: confirm how it was made |
+| Logo made by the team in December 2026, or credited | Made by the team member who leads the project, and credited in `CREDITS.md` |
 | Outside work credited on Devpost | **To do**: text is in `docs/DEVPOST.md` |
 | No invented metrics or results | Done: figures come from `bench/results/rules.json` and `recordings/` |
 | Working agents, not a mockup | Done: two real OpenAI runs saved in `recordings/` |

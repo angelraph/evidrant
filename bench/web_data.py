@@ -6,6 +6,7 @@
 - web/src/data/first.json   the January example, worked out by fixed rules, so the first page is never empty
 - web/src/data/agents.json  what each agent may do, with its own words from the recorded taxi run
 - web/src/data/bench.json   the summary of bench/results/rules.json
+- web/src/data/blind.json   the summary of bench/results/blind.json
 - web/src/data/examples.json  the answers of the recorded AI runs, for the Examples page
 - web/public/saved/*.json   the recorded AI runs, with the answers for rejecting causes added
 """
@@ -61,8 +62,8 @@ def agents() -> list[dict]:
                    "by": "Code tests always, plus OpenAI when AI is on", "said": doubt}]
 
 
-def bench() -> dict:
-    return json.loads((ROOT / "bench" / "results" / "rules.json").read_text(encoding="utf-8"))["summary"]
+def bench(name: str = "rules") -> dict:
+    return json.loads((ROOT / "bench" / "results" / f"{name}.json").read_text(encoding="utf-8"))["summary"]
 
 
 def examples() -> dict:
@@ -84,7 +85,7 @@ def saved(p: Path, which: str) -> dict:
 if __name__ == "__main__":
     SRC.mkdir(parents=True, exist_ok=True)
     SAVED.mkdir(parents=True, exist_ok=True)
-    out = {SRC / "daily.json": daily(), SRC / "first.json": first(), SRC / "agents.json": agents(), SRC / "bench.json": bench(), SRC / "examples.json": examples()}
+    out = {SRC / "daily.json": daily(), SRC / "first.json": first(), SRC / "agents.json": agents(), SRC / "bench.json": bench(), SRC / "blind.json": bench("blind"), SRC / "examples.json": examples()}
     out |= {SAVED / n: saved(ROOT / "recordings" / n, w) for n, w in (("new-york-taxis.json", "taxi"), ("practice-shop.json", "practice"))}
     for p, d in out.items():
         p.write_text(json.dumps(d, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")

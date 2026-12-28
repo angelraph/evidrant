@@ -22,6 +22,7 @@
 | `evidrant/agents/model.py` | Price, Demand, Mix, Data Quality agents and the Skeptic's second opinion | Yes |
 | `evidrant/agents/rules.py` | The same jobs by fixed rules. Calendar facts always use this | No |
 | `evidrant/engine.py`, `events.py` | The loop and its append-only log | No |
+| `evidrant/blind.py` | The blind test: hides changes, seals them, scores the answer | No |
 | `evidrant/intake.py`, `api.py` | CSV reading, web API, limits | No |
 | `web/` | The website. Every page is written as HTML at build time | No |
 
@@ -58,6 +59,17 @@
 ## How a request works
 
 `POST /api/runs` answers with one JSON object per line: the setup, each step as it happens, then the report. The report includes the answer for every set of causes a reader could reject, 64 at most, so rejecting a cause is instant and needs no server.
+
+## The blind test
+
+1. The server makes a shop from a random seed and applies the hidden changes, chosen by the visitor or drawn at random.
+2. It sends the SHA-256 fingerprint of the full recipe **before** the first agent starts. A random salt stops anyone guessing the recipe from the fingerprint.
+3. The engine receives the sales rows only. A test checks that no agent brief contains the recipe.
+4. At the end the recipe is sent. The browser works out the fingerprint itself and compares it with the first one.
+5. True amounts come from the recipe, before random noise, and overlaps are shared with the same Shapley method the ledger uses.
+6. The rows can be downloaded and given to any other tool.
+
+The fingerprint proves the secret did not change after the start. That the agents never see it is shown by the public code and its test, not by the fingerprint.
 
 ## Scaling
 

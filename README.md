@@ -93,13 +93,17 @@ These results use the **fixed-rule agents, not AI**, on 40 datasets that were no
 | | Evidrant | Same system, agents take turns |
 |---|---:|---:|
 | Totals exact | 40 of 40 | 40 of 40 |
-| Planted causes found | 100 of 100 | 100 of 100 |
-| Average error in amounts | 4.0% | 4.0% |
-| Agent turns needed | 250 | 390 |
-| Wrong causes accepted | 2 | 7 |
-| Wrong causes called "backed by evidence" | 0 | 0 |
+| Planted causes found | 100 of 100 | 97 of 100 |
+| Average error in amounts | 3.9% | 7.9% |
+| Agent turns needed | 267 | 369 |
+| Wrong causes accepted | 2 | 6 |
+| Wrong causes called "backed by evidence" | 0 | 1 |
 
-Letting the unexplained part choose the next agent did not make the amounts more accurate here. It needed 36% fewer turns and accepted fewer wrong causes.
+In this test, letting the unexplained part choose the next agent gave smaller errors, needed 28% fewer turns and accepted fewer wrong causes.
+
+**Blind test, 300 new made-up shops, no AI:** each hid up to three random changes. The agents found 455 of 487, with an average error of 5.7% in the amounts of those they found. They accepted a wrong cause in 34 of the 300 tests and called none of them proven. Small changes are the weak spot: they found 28 of 47 changes under 10%, and 116 of 117 between 20% and 30%. Run it with `python -m bench.blind --tests 300`, or [take the test yourself](https://evidrant.vercel.app/blind-test).
+
+The blind test exposed a weakness. The Skeptic used to accept price moves as small as 0.4% when other months were very steady. We fixed that on separate shops, then measured on shops we had not used.
 
 **With AI agents, real data:** one run on the taxi question, saved in [recordings/new-york-taxis.json](recordings/new-york-taxis.json), cost $0.058 and took 55 seconds. It found the congestion fee (+$1,534,748) and the rise in Flex Fare trips (+$9,385,435), and left $457,786 unexplained.
 

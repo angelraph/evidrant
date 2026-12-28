@@ -22,7 +22,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import intake, words
+from . import blind, intake, words
 from .agents.rules import RuleTeam
 from .dataset import Comparison, Period
 from .engine import Engine, fold, report, variants
@@ -108,11 +108,12 @@ class Past(Strict):
 
 
 class Spec(Strict):
-    source: Literal["practice", "taxi", "file"]
+    source: Literal["practice", "taxi", "file", "blind"]
     columns: Columns | None = None
     a: tuple[date, date] | None = None
     b: tuple[date, date] | None = None
     ai: bool = False
+    hide: list[blind.Hidden] | None = Field(None, max_length=3)       # Blind test only. Left out: the server picks and seals.
     log: list[Past] = Field(default_factory=list, max_length=200)     # Steps the browser already has.
 
 
@@ -203,7 +204,17 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
         """Answers with one JSON object per line: the setup, then each step as it happens, then the finished report."""
         s = _parse(Spec, spec)
         limit(req, "run", cfg.per_hour)
-        if s.source == "file":
+        recipe = None
+        if s.source == "blind":
+            # Each blind test is a new shop, so a dropped connection starts a new one instead of carrying on.
+            if s.log:
+                raise HTTPException(422, "A blind test cannot be continued. Please start a new one.")
+            try:
+                recipe = blind.new(s.hide)
+            except ValueError:
+                raise HTTPException(422, "Choose up to three different changes to hide.") from None
+            ds, a, b = blind.build(recipe), A, B
+        elif s.source == "file":
             if not (s.columns and s.a and s.b):
                 raise HTTPException(422, "Choose both periods.")
             with _on_disk(file) as p:
@@ -233,7 +244,8 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
             line = lambda **k: json.dumps(k, default=str) + "\n"
             t = time.perf_counter()
             try:
-                yield line(config={"source": s.source, "name": ds.name, "note": ds.note, "ai": paid, "a": [str(a.start), str(a.end)], "b": [str(b.start), str(b.end)]})
+                yield line(config={"source": s.source, "name": ds.name, "note": ds.note, "ai": paid, "a": [str(a.start), str(a.end)], "b": [str(b.start), str(b.end)],
+                                   **({"seal": recipe.seal()} if recipe else {})})
                 if paid and paid_team[0] is None:
                     from .agents.model import ModelTeam
                     paid_team[0] = ModelTeam()
@@ -245,7 +257,8 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
                     yield line(event={**e, "text": words.sentence(e)})
                 done = store.events("run")
                 rep = report(cmp, done)
-                yield line(report={**rep, "headline": words.headline(rep)}, variants=variants(cmp, done), ms=round(1000 * (time.perf_counter() - t)))
+                yield line(report={**rep, "headline": words.headline(rep)}, variants=variants(cmp, done), ms=round(1000 * (time.perf_counter() - t)),
+                           **({"blind": blind.score(recipe, rep)} if recipe else {}))
             except Exception:
                 log.exception("run failed")
                 yield line(error="Something went wrong with this investigation. Please start it again.")
@@ -253,6 +266,12 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
                 if paid:
                     guard.give_back()
         return StreamingResponse(work(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+
+    @app.post("/api/blind/rows")
+    def blind_rows(req: Request, recipe: str = Form(max_length=2000)):
+        """The rows the agents were given, made again from an opened envelope."""
+        limit(req, "up", 60)
+        return PlainTextResponse(blind.csv(_parse(blind.Recipe, recipe)), media_type="text/csv")
 
     dist = next((d for d in (ROOT / "web" / "dist", ROOT / "public") if d.exists()), ROOT / "public")
     files = {p.relative_to(dist).as_posix(): p for p in dist.rglob("*") if p.is_file()} if dist.exists() else {}

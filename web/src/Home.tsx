@@ -5,6 +5,8 @@ import Console, { ledger, usePace } from "./Console";
 import Orbit from "./Orbit";
 import { Answer, money, month, Run, short, useRun } from "./api";
 import { Link } from "./router";
+import { Envelope } from "./Blind";
+import blind from "./data/blind.json";
 
 const FIRST = first as unknown as Answer;
 const MONTHS = Array.from({ length: 18 }, (_, i) => new Date(Date.UTC(2023, 9 + i, 1)).toISOString().slice(0, 10));
@@ -44,6 +46,14 @@ export default function Home() {
           <button className="button small" disabled={same || run.phase === "running"}>{run.phase === "running" || (live && !done && !failed) ? "Working" : "Find out why"}</button></form>}
         foot={<><p role={failed ? "alert" : undefined}>{failed ? run.error : same ? "Choose two different months." : !live ? "Saved result shown until the live one starts." : done && run.answer?.ms ? `Worked out live in ${(run.answer.ms / 1000).toFixed(1)} seconds, slowed down here so you can follow. Fixed-rule agents, no AI.` : "Working live. Fixed-rule agents, no AI."}</p>
           <Link to="/saved/new-york-taxis">See the OpenAI agents do this</Link></>} />
+    </section>
+
+    <section className="wide dare">
+      <div><h2>Think it is staged? <span>Hide the answer yourself.</span></h2>
+        <p className="lead">Secretly change prices, orders or opening days in a brand new shop. We seal your secret, the agents investigate without it, and then you open the envelope.</p>
+        <div className="actions"><Link className="button" to="/blind-test">Take the blind test</Link></div>
+        <p className="small">In {blind.tests} tests on shops they had never seen, the fixed-rule agents found {blind.found} of {blind.hidden} hidden changes.</p></div>
+      <Envelope open={false} />
     </section>
 
     <section className="wide three">

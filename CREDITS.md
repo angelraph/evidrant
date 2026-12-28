@@ -16,7 +16,7 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 | TypeScript | Apache-2.0 |
 | Hanken Grotesk (via Fontsource) | OFL-1.1 |
 
-**Logo:** supplied by the team. We traced it into a vector drawing for this site.
+**Logo:** designed by a member of our team. We traced it into a vector drawing for this site.
 
 **Design study:** we studied the public websites of Stripe, Linear and Attio. Notes are in [docs/DESIGN.md](docs/DESIGN.md). No code, text or artwork was copied from them.
 

@@ -19,8 +19,9 @@ from .ledger import MAX_CLAIMS, driver_design, settle
 
 Grade = Literal["supported", "located", "rejected"]
 MIN_SHARE = 0.01
+MIN_MOVE = 0.01          # a price or activity move under 1% is a wobble, however steady the other periods were
 MIN_PLACEBOS = 3
-ODD_DAY = 4.0          # robust standard deviations
+ODD_DAY = 4.5          # robust standard deviations
 ORDINARY = 0.2         # reject when this share of other periods, or more, moved at least as much
 UNUSUAL = 0.1
 PROVEN = 0.05           # the chance of luck must be at or below this for "backed by evidence"
@@ -177,6 +178,8 @@ def _has_data(cmp: Comparison, p: Period) -> bool:
 
 def _measured(cmp, accepted, claim, size, noun):
     here = _log(claim, cmp, size)
+    if abs(here) < MIN_MOVE:
+        return None, {}, no(f"A move of {abs(np.expm1(here)):.1%} in {noun} is too small to call a cause.", size_here=round(here, 4))
     fees = [c for c in accepted if c.kind == "charge"]     # Keep recorded fees out of the comparison periods too.
     others = []
     if "elsewhere" not in cmp.memo:
