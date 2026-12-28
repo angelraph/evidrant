@@ -18,6 +18,8 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 
 **Logo:** designed by a member of our team. We traced it into a vector drawing for this site.
 
+**Demo video:** the narrator is a computer voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), run with kokoro-onnx (MIT). The clicks were driven with Playwright (Apache-2.0) and the video was put together with FFmpeg. We generated the music with our own script.
+
 **Design study:** we studied the public websites of Stripe, Linear and Attio. Notes are in [docs/DESIGN.md](docs/DESIGN.md). No code, text or artwork was copied from them.
 
 **Methods:** Shapley values (Lloyd Shapley, 1953) and placebo tests are established methods that we apply. We did not invent them.
