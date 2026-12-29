@@ -386,7 +386,7 @@ def _volume(cmp, accepted, claim, size):
     if "chance_of_luck" in checks and luck > ACTIVITY_LUCK:
         return no("Changes in activity this big are ordinary in other periods.", **checks)
     extra = "" if "chance_of_luck" not in checks else " The change is unusually large next to other periods." if luck <= 0.02 else \
-        f" It stands out from other periods, but there is about a {max(3, round(100 * luck))}% chance that it is only luck."
+        f" It stands out from other periods, but the chance that it is only luck is about {max(3, round(100 * luck))}%."
     return Verdict(grade="located", checks=checks, how_we_know="This is where activity changed." + extra,
                    would_change_our_mind="We know where it happened, not why. An outside record is needed to prove the cause.")
 

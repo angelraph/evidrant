@@ -1,6 +1,75 @@
 # Architecture
 
+Four views: [the whole system](#the-whole-system), [one investigation](#one-investigation), [the blind test](#the-blind-test) and [when things go wrong](#when-things-go-wrong).
+
+## The whole system
+
+```mermaid
+flowchart TB
+    subgraph B["Visitor's browser"]
+        UI["Website<br/>React, 18 ready-made pages"]
+        T["Answer and steps<br/>kept in this tab only"]
+    end
+    subgraph V["Server on Vercel, keeps no session"]
+        API["Web API<br/>visit limits and spending caps"]
+        IN["Data intake<br/>checks files and sheets"]
+        subgraph E["Engine"]
+            SCH["Scheduler<br/>who goes next, when to stop"]
+            AG["Specialist agents<br/>Calendar, Price, Demand,<br/>Mix, Data Quality"]
+            SK["Skeptic<br/>code tests, then AI wording check"]
+            LED["Ledger<br/>exact amounts and the remainder"]
+            LOG["Step-by-step log"]
+        end
+        FR["Fixed rules<br/>take over if AI is off or fails"]
+    end
+    GS["Google Sheets<br/>shared sheets only"]
+    OA["OpenAI<br/>gets names, averages and dates,<br/>never rows"]
+    UI -->|"file, sheet link or blind test"| API
+    API --> IN
+    GS -.->|"latest rows"| IN
+    IN -->|"daily totals"| SCH
+    SCH -->|"task"| AG
+    AG -->|"claim"| SK
+    SK -->|"accepted"| LED
+    LED -->|"unexplained remainder"| SCH
+    E --> LOG
+    LOG -->|"each step as it happens"| T
+    AG <-.->|"when AI is on"| OA
+    SK <-.->|"when AI is on"| OA
+    FR -.->|"stands in"| AG
+    classDef code fill:#dff1f0,stroke:#038f8d,color:#001a34
+    classDef ai fill:#0b3a66,stroke:#5fa8d8,color:#ffffff
+    classDef out fill:#fdf1da,stroke:#e9a11f,color:#001a34
+    class API,IN,SCH,LED,LOG,FR,UI,T code
+    class AG,SK ai
+    class GS,OA out
+```
+
+Blue boxes can use AI. Yellow boxes are outside services. Everything else is plain code.
+
 ## One investigation
+
+```mermaid
+sequenceDiagram
+    participant L as Ledger
+    participant S as Scheduler
+    participant A as Specialist agent
+    participant K as Skeptic
+    loop until no lead is worth following
+        L->>S: What is still unexplained, by kind
+        S->>A: You could explain the most, so look here
+        A->>A: Uses its own read-only tools
+        A->>K: Claim, such as "average price rose for Web"
+        Note over K: Code tests it on other periods.<br/>Then AI, if on, checks the wording.
+        alt passes
+            K->>L: Accepted, with a grade
+            L->>L: Measures all accepted causes together
+        else fails
+            K->>S: Turned down, with the reason
+        end
+    end
+    Note over L,K: Causes + unexplained = exact change
+```
 
 1. **Compare.** Rows become daily totals per category. For each weekday and category, revenue is exactly `days x sales per day x average price`.
 2. **Measure the gap.** The ledger splits what is unexplained into days, activity, price, and groups that exist in only one period.
@@ -66,6 +135,21 @@
 `POST /api/runs` answers with one JSON object per line: the setup, each step as it happens, then the report. The report includes the answer for every set of causes a reader could reject, 64 at most, so rejecting a cause is instant and needs no server.
 
 ## The blind test
+
+```mermaid
+sequenceDiagram
+    participant Y as Your browser
+    participant W as Server
+    participant A as Agents
+    Y->>W: Hide these changes
+    W->>W: Makes a new shop and applies them
+    W->>Y: Seal, a SHA-256 fingerprint of the secret
+    W->>A: Sales rows only
+    A->>W: Causes, checked and measured
+    W->>Y: The answer and the opened secret
+    Y->>Y: Works out the fingerprint again
+    Note over Y: Same fingerprint, so the secret never changed
+```
 
 1. The server makes a shop from a random seed and applies the hidden changes, chosen by the visitor or drawn at random.
 2. It sends the SHA-256 fingerprint of the full recipe **before** the first agent starts. A random salt stops anyone guessing the recipe from the fingerprint.

@@ -124,7 +124,8 @@ export const month = (s: string) => at(s).toLocaleDateString("en-GB", { month: "
 /** "January 2024" for a whole month, otherwise both dates. */
 export const span = (p: [string, string]) => p[0].endsWith("-01") && +p[1].slice(8) === new Date(Date.UTC(+p[0].slice(0, 4), +p[0].slice(5, 7), 0)).getUTCDate() && p[0].slice(0, 7) === p[1].slice(0, 7) ? month(p[0]) : `${day(p[0])} to ${day(p[1])}`;
 /** 6.4 -> "7%". Rounded up, so it never promises more than the data can show. */
-export const size = (p: number) => p > 100 ? "more than double" : `${Math.ceil(p)}%`;
+export const size = (p: number) => `${Math.ceil(p)}%`;
+export const limit = (p: number) => p > 100 ? "even a doubling" : `under about ${size(p)}`;
 export const GRADE: Record<Grade, string> = { supported: "Backed by evidence", located: "Found where, not why", rejected: "Not counted" };
 export const byWhom = (by: string[]) => by.map(b => b === "rules" ? "fixed rules, without AI" : `OpenAI ${b}`).join(" and ") || "calendar facts only";
 
@@ -136,6 +137,6 @@ export function markdown(r: Report, c: Config): string {
       `| We could not explain | ${money(r.unexplained, true)} | |`, `| **Total change** | **${money(r.change, true)}** | |`].join("\n"),
     ...r.causes.map(x => `## ${safe(x.title)}\n\nHow we know: ${safe(x.how_we_know)}\n\nWhat would change our mind: ${safe(x.would_change_our_mind)}`),
     ...(r.removed.length ? [`Rejected by the reader: ${safe(r.removed.join(", "))}`] : []),
-    ...(r.blind_spots?.length ? [`## What could still be hiding\n\nSmaller changes in activity than these can look like ordinary ups and downs in this data, so we could miss them:\n\n${r.blind_spots.map(g => `- ${safe(g.group)}: about ${size(g.percent)}`).join("\n")}`] : []),
+    ...(r.blind_spots?.length ? [`## What could still be hiding\n\nChanges in activity of this size can look like ordinary ups and downs in this data, so we could miss them:\n\n${r.blind_spots.map(g => `- ${safe(g.group)}: ${limit(g.percent)}`).join("\n")}`] : []),
     `Investigated by: ${byWhom(r.by)}. Amounts are calculated by code, not by AI.`].join("\n\n") + "\n";
 }
