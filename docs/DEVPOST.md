@@ -26,7 +26,7 @@ The main idea is that the unexplained part runs the show. After each step, Evidr
 
 The agents are never allowed to write a dollar amount. They fill in a small form, like "average price went up for Web orders", and code does the maths. When two causes overlap, the credit is split fairly using Shapley values, so nothing is counted twice.
 
-It's built with Python, FastAPI, DuckDB, React and OpenAI models. If OpenAI is slow or the budget runs out, simpler rule-based versions of the agents take over, and the log tells you. If your connection drops halfway, it carries on from the last step. Your file is deleted after it's read.
+It's built with Python, FastAPI, DuckDB, React and OpenAI models. If OpenAI is slow or the budget runs out, simpler rule-based versions of the agents take over, and the log tells you. If your connection drops halfway, it carries on from the last step. (A blind test starts again with a new shop instead.) Your file is deleted after it's read.
 
 ## Challenges I ran into
 
