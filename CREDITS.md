@@ -2,7 +2,7 @@
 
 All agent logic, prompts, checks, interface and artwork were made for the Zyrelyx Global AI Hackathon in December 2026.
 
-**AI coding help:** Claude Code (Claude Opus 5.6) helped design, write and test this project under the team's direction.
+**AI coding help:** Claude Code (Claude Opus 5.6) helped design, write and test this project under my direction.
 
 **AI model in the product:** GPT models by OpenAI, through the official API. The saved runs used GPT-6.2 Sol.
 
@@ -16,7 +16,7 @@ All agent logic, prompts, checks, interface and artwork were made for the Zyrely
 | TypeScript | Apache-2.0 |
 | Hanken Grotesk (via Fontsource) | OFL-1.1 |
 
-**Logo:** designed by a member of our team. We traced it into a vector drawing for this site.
+**Logo:** designed by me, the maker of Evidrant, and traced into a vector drawing for this site.
 
 **Demo video:** the narrator is a computer voice, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0), run with kokoro-onnx (MIT). The clicks were driven with Playwright (Apache-2.0) and the video was put together with FFmpeg. We generated the music with our own script.
 
