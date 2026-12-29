@@ -118,4 +118,4 @@ Open http://localhost:8000. It works without an OpenAI key: fixed rules investig
 
 Shapley values and placebo checks are established methods. What is new here is the combination, and a remainder that steers the agents.
 
-Made by one student in December 2026 for the Zyrelyx Global AI Hackathon. Data, tools and AI help are listed in [CREDITS.md](CREDITS.md).
+Made by one student in December 2026 for the Zyrelyx Global AI Hackathon. Data, tools and AI help are listed in [CREDITS.md](CREDITS.md). The code is free to reuse under the [MIT licence](LICENSE). Data, fonts and other work by third parties keep their own terms.
