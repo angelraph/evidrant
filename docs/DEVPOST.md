@@ -4,7 +4,7 @@
 
 **Name:** Evidrant
 
-**Tagline:** AI agents that explain why your sales moved. Don't trust the demo: hide the answer yourself and see if they find it.
+**Tagline:** AI agents that explain why your sales changed. Don't take my word for it: hide the answer yourself and see if they find it.
 
 ## Inspiration
 
