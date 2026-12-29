@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 export type Grade = "supported" | "located" | "rejected";
 export type Cause = { key: string; kind: string; title: string; cents: number; grade: Grade; how_we_know: string; would_change_our_mind: string; checks: Record<string, unknown>; agent: string };
-export type Report = { before: number; after: number; change: number; causes: Cause[]; supported: number; located: number; unexplained: number; stopped: string | null; by: string[]; usd: number; rounds: number; removed: string[]; headline: string };
+export type Report = { before: number; after: number; change: number; causes: Cause[]; supported: number; located: number; unexplained: number; stopped: string | null; by: string[]; usd: number; rounds: number; removed: string[]; headline: string; blind_spots?: { key: string; group: string; percent: number }[] };
 export type Ev = { seq: number; at: number; type: string; text: string; data: any };
 export type Config = { source: string; name: string; note: string; a: [string, string]; b: [string, string]; ai: boolean; seal?: string };
 export type Variant = { cents: Record<string, number>; supported: number; located: number; unexplained: number; stopped: string };
@@ -34,6 +34,7 @@ async function ask(path: string, init?: RequestInit): Promise<Response> {
 }
 export const get = async <T,>(path: string) => (await ask(path)).json() as Promise<T>;
 export const send = async <T,>(path: string, parts: Record<string, string | Blob>) => (await ask(path, { method: "POST", body: form(parts) })).json() as Promise<T>;
+export const sheet = async (link: string) => new File([await (await ask("/api/sheet", { method: "POST", body: form({ link }) })).blob()], "your Google Sheet", { type: "text/csv" });
 const form = (parts: Record<string, string | Blob>) => { const f = new FormData(); for (const [k, v] of Object.entries(parts)) f.append(k, v); return f; };
 
 let known: Promise<Status> | null = null;
@@ -122,6 +123,8 @@ export const day = (s: string) => at(s).toLocaleDateString("en-GB", { day: "nume
 export const month = (s: string) => at(s).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 /** "January 2024" for a whole month, otherwise both dates. */
 export const span = (p: [string, string]) => p[0].endsWith("-01") && +p[1].slice(8) === new Date(Date.UTC(+p[0].slice(0, 4), +p[0].slice(5, 7), 0)).getUTCDate() && p[0].slice(0, 7) === p[1].slice(0, 7) ? month(p[0]) : `${day(p[0])} to ${day(p[1])}`;
+/** 6.4 -> "7%". Rounded up, so it never promises more than the data can show. */
+export const size = (p: number) => p > 100 ? "more than double" : `${Math.ceil(p)}%`;
 export const GRADE: Record<Grade, string> = { supported: "Backed by evidence", located: "Found where, not why", rejected: "Not counted" };
 export const byWhom = (by: string[]) => by.map(b => b === "rules" ? "fixed rules, without AI" : `OpenAI ${b}`).join(" and ") || "calendar facts only";
 
@@ -133,5 +136,6 @@ export function markdown(r: Report, c: Config): string {
       `| We could not explain | ${money(r.unexplained, true)} | |`, `| **Total change** | **${money(r.change, true)}** | |`].join("\n"),
     ...r.causes.map(x => `## ${safe(x.title)}\n\nHow we know: ${safe(x.how_we_know)}\n\nWhat would change our mind: ${safe(x.would_change_our_mind)}`),
     ...(r.removed.length ? [`Rejected by the reader: ${safe(r.removed.join(", "))}`] : []),
+    ...(r.blind_spots?.length ? [`## What could still be hiding\n\nSmaller changes in activity than these can look like ordinary ups and downs in this data, so we could miss them:\n\n${r.blind_spots.map(g => `- ${safe(g.group)}: about ${size(g.percent)}`).join("\n")}`] : []),
     `Investigated by: ${byWhom(r.by)}. Amounts are calculated by code, not by AI.`].join("\n\n") + "\n";
 }

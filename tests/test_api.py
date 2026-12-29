@@ -48,6 +48,7 @@ def test_example_from_start_to_report(web):
     rep = r["report"]
     assert sum(c["cents"] for c in rep["causes"]) + rep["unexplained"] == rep["change"]
     assert all(e["text"] for e in r["events"] if e["type"] != "round_done") and rep["headline"].startswith("The total fell")
+    assert rep["blind_spots"] and all(g["percent"] > 0 for g in rep["blind_spots"])
     assert [e["seq"] for e in r["events"]] == list(range(1, len(r["events"]) + 1)) and r["events"][-1]["type"] == "stopped"
 
 

@@ -71,6 +71,6 @@ export default function Home() {
         <div><dt>Wrong causes accepted</dt><dd>{bench.remainder.false_causes_when_planted + bench.remainder.false_causes_when_nothing_happened}</dd></div></dl>
     </section>
 
-    <section className="band"><div><h2>What happened to your number?</h2><p>Add a sales file and pick two periods. No account, and we do not keep your file.</p></div><Link className="button light" to="/new">Use my data</Link></section>
+    <section className="band"><div><h2>What happened to your number?</h2><p>Add a sales file or a Google Sheet link and pick two periods. No account, and we do not keep your data.</p></div><Link className="button light" to="/new">Use my data</Link></section>
   </>;
 }

@@ -16,13 +16,13 @@ export const PAGES: Record<string, [string, string, () => ReactNode]> = {
   "/agents": ["The agents", "Six agents, each with one job, its own tools, and no way to state an amount.", () => <Agents />],
   "/examples": ["Examples", "Replay recorded AI investigations on real taxi data and a made-up shop, or run your own.", () => <Examples />],
   "/accuracy": ["Accuracy", "What we tested, what went wrong, and what we have not shown.", () => <Accuracy />],
-  "/guide": ["Prepare your file", "How to prepare a sales CSV for Evidrant.", () => <Guide />],
+  "/guide": ["Prepare your data", "How to prepare a sales file or Google Sheet for Evidrant.", () => <Guide />],
   "/faq": ["Questions", "Short answers about files, results, AI and privacy.", () => <Faq />],
   "/about": ["About", "Why we built Evidrant, and what is new about it.", () => <About />],
-  "/privacy": ["Privacy", "Your file is read, answered and forgotten.", () => <Privacy />],
+  "/privacy": ["Privacy", "Your data is read, answered and forgotten.", () => <Privacy />],
   "/terms": ["Terms of use", "Plain rules for using Evidrant.", () => <Terms />],
   "/credits": ["Credits", "The work and data that Evidrant builds on.", () => <Credits />],
-  "/new": ["Use my data", "Add a sales file and find out why the total changed.", () => <Setup />],
+  "/new": ["Use my data", "Add a sales file or a Google Sheet and find out why the total changed.", () => <Setup />],
   "/run": ["Your investigation", "Your investigation.", () => <Live />],
   "/judge": ["Judge link", "Turns on live AI agents for judges.", () => <Judge />],
   "/saved/new-york-taxis": ["New York taxis, recorded AI run", "OpenAI agents explain a rise in New York taxi revenue.", () => <Saved key="t" id="new-york-taxis" />],
@@ -33,7 +33,7 @@ export const titleOf = (p: string) => p === "/" ? PAGES["/"][0] : `${(PAGES[p] ?
 
 const NAV = [["/blind-test", "Blind test"], ["/how-it-works", "How it works"], ["/examples", "Examples"], ["/accuracy", "Accuracy"], ["/faq", "FAQ"]];
 const FOOT: [string, string[][]][] = [["Product", [["/blind-test", "Blind test"], ["/how-it-works", "How it works"], ["/agents", "Agents"], ["/examples", "Examples"], ["/accuracy", "Accuracy"]]],
-  ["Help", [["/new", "Use my data"], ["/guide", "Prepare your file"], ["/faq", "Questions"]]], ["Evidrant", [["/about", "About"], ["/credits", "Credits"], ["/privacy", "Privacy"], ["/terms", "Terms"]]]];
+  ["Help", [["/new", "Use my data"], ["/guide", "Prepare your data"], ["/faq", "Questions"]]], ["Evidrant", [["/about", "About"], ["/credits", "Credits"], ["/privacy", "Privacy"], ["/terms", "Terms"]]]];
 
 export default function App({ path }: { path: string }) {
   const at = usePath(path), [open, setOpen] = useState(false), page = PAGES[at] ?? PAGES["/404"];

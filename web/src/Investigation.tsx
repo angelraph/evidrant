@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import Chart from "./Chart";
 import Console, { Log, usePace } from "./Console";
-import { Answer, byWhom, current, status, Status, day, GRADE, markdown, money, Run, savedRun, span, useRun, without } from "./api";
+import { Answer, byWhom, current, status, Status, day, GRADE, markdown, money, Run, savedRun, size, span, useRun, without } from "./api";
 import { go, Link } from "./router";
 
 /** The visitor's own investigation. It lives in this browser tab only. */
@@ -68,6 +68,8 @@ function Result({ a }: { a: Answer }) {
             <div role="group" aria-label={"Your decision on " + o.title}><button className="tiny" aria-pressed={mark[o.key] === "keep"} onClick={() => decide(o.key, "keep")}>Keep</button><button className="tiny" aria-pressed={mark[o.key] === "reject"} onClick={() => decide(o.key, "reject")}>Reject</button></div></div>
         </article>; })}
     </section>
+    {!!a.report.blind_spots?.length && <section className="wide unseen"><h2>What could still be hiding <span>Every group goes up and down a little. A change in activity smaller than this can look like an ordinary month, so we could miss it.</span></h2>
+      <dl>{a.report.blind_spots.map(g => <div key={g.key}><dt>{g.group}</dt><dd>under about {size(g.percent)}</dd></div>)}</dl></section>}
     <section className="wide"><div className="actions"><button className={a.recorded_at ? "button quiet" : "button"} onClick={download}>Download the report</button><Link className="button quiet" to="/new">Use my data</Link>
       {!a.recorded_at && <button className="button quiet" onClick={() => { current.forget(); go("/"); }}>Clear this investigation</button>}</div>
       {c.note && <p className="small">{c.note}</p>}

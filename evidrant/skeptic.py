@@ -284,7 +284,8 @@ def activity_luck(cmp: Comparison, accepted: list[Claim], where: dict[str, str],
 
 
 def blind_spots(cmp: Comparison, accepted: list[Claim]) -> list[dict]:
-    """For each group with no accepted change in activity: the smallest change that would stand out from luck.
+    """For each group with no accepted change in activity: the smallest change we would find about 19 times in 20.
+    That is the size that stands out from luck, plus the ups and downs that could hide part of it.
     Anything smaller may still be there, so the reader is told."""
     have, out = {c.key() for c in accepted}, []
     for d in cmp.ds.dims:
@@ -300,7 +301,7 @@ def blind_spots(cmp: Comparison, accepted: list[Claim]) -> list[dict]:
                 mid = (lo + hi) / 2
                 sure = chance(mid, [swing["usual_swing"]] * swing["periods_checked"], 1) * 1.25 * swing["groups_searched"] <= ACTIVITY_LUCK
                 lo, hi = (lo, mid) if sure else (mid, hi)
-            out.append({"key": f"volume:{d}={v}", "group": v, "percent": round(100 * float(np.expm1(hi)), 1)})
+            out.append({"key": f"volume:{d}={v}", "group": v, "percent": round(100 * float(np.expm1(hi + 1.645 * swing["usual_swing"])), 1)})
     return sorted(out, key=lambda g: g["percent"])
 
 

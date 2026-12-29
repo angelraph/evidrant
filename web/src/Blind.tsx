@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import blind from "./data/blind.json";
 import Console, { usePace } from "./Console";
 import { Sizes } from "./Pages";
-import { byWhom, GRADE, Hide, money, Opened, Run, status, Status, useRun } from "./api";
+import { byWhom, size, GRADE, Hide, money, Opened, Report, Run, status, Status, useRun } from "./api";
 import { Link } from "./router";
 
 const trial = new Run(), CHANNELS = ["Web", "Store", "Partner"], REGIONS = ["North", "South", "East", "West"];
@@ -29,7 +29,7 @@ export default function Blind() {
       <ol className="stepper">{["Hide a change", "Agents investigate", "Open the envelope"].map((s, i) => <li key={s} className={i < step ? "past" : i === step ? "now" : ""} aria-current={i === step ? "step" : undefined}>{s}</li>)}</ol></section>
     <div className="anchor" ref={top} />
     {idle ? <Choose begin={begin} /> : run.phase === "failed" ? <section className="wide"><p className="error" role="alert">{run.error}</p><div className="actions"><button className="button" onClick={() => { trial.forget(); setAgain(false); }}>Start again</button></div></section> :
-      done && open && run.answer?.blind ? <Truth o={run.answer.blind} seal={seal!} by={run.answer.report.by} left={run.answer.report.unexplained} change={run.answer.report.change} again={() => setAgain(true)} /> :
+      done && open && run.answer?.blind ? <Truth o={run.answer.blind} seal={seal!} spots={run.answer.report.blind_spots ?? []} by={run.answer.report.by} left={run.answer.report.unexplained} change={run.answer.report.change} again={() => setAgain(true)} /> :
       <section className="wide"><div className="sealed"><Envelope open={false} code={seal} /><div><strong>{done ? "The agents have finished. Were they right?" : "Your secret is sealed."}</strong>
           <p>{done ? "Open the envelope to compare their answer with the truth." : "The agents get the shop's sales rows and nothing else."}</p>{seal && <p className="code">Seal {seal.slice(0, 32)}</p>}</div>
           <button className="button" disabled={!done} onClick={() => { setOpen(true); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" })); }}>Open the envelope</button></div>
@@ -60,7 +60,7 @@ function Choose({ begin }: { begin: (h: Hide[] | undefined, ai: boolean) => void
   </section>;
 }
 
-function Truth({ o, seal, by, left, change, again }: { o: Opened; seal: string; by: string[]; left: number; change: number; again: () => void }) {
+function Truth({ o, seal, spots, by, left, change, again }: { o: Opened; seal: string; spots: NonNullable<Report["blind_spots"]>; by: string[]; left: number; change: number; again: () => void }) {
   const [ok, setOk] = useState<boolean | null>(null), [up, setUp] = useState(false), [err, setErr] = useState("");
   const found = o.hidden.filter(h => h.found).length, wrong = o.also.filter(a => !a.real), real = o.also.filter(a => a.real);
   if (tally.last !== seal) { tally.last = seal; tally.tests++; tally.hidden += o.hidden.length; tally.found += found; tally.wrong += wrong.length; }
@@ -74,6 +74,8 @@ function Truth({ o, seal, by, left, change, again }: { o: Opened; seal: string; 
       <p className="code">{ok === null ? "Checking the seal" : ok ? "Seal checked in your browser. The secret was not changed." : "The seal does not match."}</p></div></div>
     {o.hidden.length > 0 && <div className="scroll" tabIndex={0} role="region" aria-label="Hidden changes against the agents' answer"><table className="data"><thead><tr><th scope="col">What was hidden</th><th scope="col">True effect</th><th scope="col">Agents said</th><th scope="col">Off by</th><th scope="col">Result</th></tr></thead>
       <tbody>{o.hidden.map((h, i) => <tr key={h.key} style={{ animationDelay: `${0.5 + i * 0.18}s` }}><th scope="row">{h.label}</th><td>{money(h.true_cents, true)}</td><td>{h.cents === null ? "Nothing" : money(h.cents, true)}</td><td>{off(h)}</td><td><span className={"chip " + (h.found ? "supported" : "rejected")}>{h.found ? "Found" : "Missed"}</span></td></tr>)}</tbody></table></div>}
+    {o.hidden.filter(h => !h.found).map(h => { const s = spots.find(g => g.key === h.key), p = Math.abs(+(h.label.match(/(\d+)%/)?.[1] ?? 100)); return s && p <= Math.ceil(s.percent) &&
+      <p key={h.key} className="notice">Evidrant works out what it could miss before the envelope is opened, and this one was on the list. In this shop, {s.group} orders go up and down enough that a change under about {size(s.percent)} can look like an ordinary month.</p>; })}
     {wrong.map(a => <p key={a.key} className="error">Wrong cause accepted: {a.title}, {money(a.cents, true)}. It was marked "{GRADE[a.grade].toLowerCase()}".</p>)}
     {real.length > 0 && <p>Also counted, and real: {real.map(a => `${a.title.toLowerCase()} (${money(a.cents, true)})`).join(" and ")}. No two months have the same calendar and weather.</p>}
     <p>The total changed by {money(change, true)}. {money(Math.abs(left))} stayed unexplained. Investigated by {byWhom(by)}.</p>

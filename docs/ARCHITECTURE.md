@@ -24,12 +24,16 @@
 | `evidrant/engine.py`, `events.py` | The loop and its append-only log | No |
 | `evidrant/blind.py` | The blind test: hides changes, seals them, scores the answer | No |
 | `evidrant/intake.py`, `api.py` | CSV reading, web API, limits | No |
+| `evidrant/sheet.py` | Reads a shared Google Sheet, and nothing else on the internet | No |
 | `web/` | The website. Every page is written as HTML at build time | No |
 
 ## Evidence checks
 
 - **Outside factors** must predict days they were not trained on, keep the same direction in six splits, and beat the same factor with its dates shifted. The second period is never used for learning.
-- **Price and activity moves** are compared with back-to-back stretches of the same length elsewhere in the history. Ordinary moves are rejected. The more groups an agent could have picked from, the more unusual a move must be.
+- **Price moves** are compared with back-to-back stretches of the same length elsewhere in the history. Ordinary moves are rejected.
+- **Activity moves** are compared with every earlier stretch of the same length, after allowing for weekdays, proven outside factors and the causes already accepted. A move counts only if the chance that it is luck is 10% or less. Every group the agents could have picked counts as a try, so searching more makes the test stricter.
+- **Changes that cross**, such as Web orders and orders in the North, are measured together, because some orders belong to both.
+- **What it could miss** is worked out for every group: the smallest activity change it would find about 19 times in 20. The report lists these sizes.
 - **Unusual days** are judged after allowing for known outside factors.
 - A cause inferred from the gap must shrink that gap, not only the net total. Recorded facts and factors proven on other days may enlarge it, because real causes can pull in opposite directions.
 - **Recorded fees** are read from their own column. Only the fee itself is counted, not customers who changed their plans because of it.
@@ -53,6 +57,7 @@
 - OpenAI receives category names, averages and dates, never rows. We ask it not to store responses, but it may keep logs for up to 30 days to check for misuse. The upload page says this.
 - **Nothing is stored.** The file is read from a temporary copy, which is deleted before the request ends. The answer lives in the visitor's browser tab.
 - Steps sent back by a browser to continue a run are checked for shape and can only affect that visitor's own answer. Code measures every amount again.
+- **Google Sheets:** the pasted text is never used as an address. Only the sheet id and tab number are taken from it, redirects may only go to Google, and at most 4 MB is read. The sheet must be shared by link, so Evidrant never asks for a Google sign-in.
 - Compressed uploads stop unpacking at 25 MB, so a tiny file cannot fill the server.
 - Visitor addresses are stored only as salted hashes.
 

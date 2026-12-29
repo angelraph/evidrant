@@ -63,7 +63,7 @@ To put it online, run `./deploy.ps1`. It builds the website, copies it to `publi
 uv run pytest
 ```
 
-The tests cover exact totals in any order, resuming after an interruption, service faults, tool permissions, hostile text in files, and broken CSVs.
+The tests cover exact totals in any order, resuming after an interruption, service faults, tool permissions, hostile text in files, broken CSVs, and links that are not Google Sheets.
 
 ## A real answer: New York taxis
 
@@ -93,17 +93,19 @@ These results use the **fixed-rule agents, not AI**, on 40 datasets that were no
 | | Evidrant | Same system, agents take turns |
 |---|---:|---:|
 | Totals exact | 40 of 40 | 40 of 40 |
-| Planted causes found | 100 of 100 | 97 of 100 |
-| Average error in amounts | 3.9% | 7.9% |
-| Agent turns needed | 267 | 369 |
-| Wrong causes accepted | 2 | 6 |
-| Wrong causes called "backed by evidence" | 0 | 1 |
+| Planted causes found | 100 of 100 | 100 of 100 |
+| Average error in amounts | 4.0% | 4.0% |
+| Agent turns needed | 246 | 384 |
+| Wrong causes accepted | 1 | 2 |
+| Wrong causes called "backed by evidence" | 0 | 0 |
 
-In this test, letting the unexplained part choose the next agent gave smaller errors, needed 28% fewer turns and accepted fewer wrong causes.
+In this test, letting the unexplained part choose the next agent needed 36% fewer turns. The amounts came out equally close both ways.
 
-**Blind test, 300 new made-up shops, no AI:** each hid up to three random changes. The agents found 455 of 487, with an average error of 5.7% in the amounts of those they found. They accepted a wrong cause in 34 of the 300 tests and called none of them proven. Small changes are the weak spot: they found 28 of 47 changes under 10%, and 116 of 117 between 20% and 30%. Run it with `python -m bench.blind --tests 300`, or [take the test yourself](https://evidrant.vercel.app/blind-test).
+**Blind test, 600 new made-up shops, no AI:** each hid up to three random changes. The agents found 1,004 of 1,029, with an average error of 4.9% in the amounts of those they found. They accepted a wrong cause in 19 of the 600 tests and called none of them proven. Of the price and activity changes, they found 487 of 488 that were 10% or more, and 102 of 126 under 10%. Run it with `python -m bench.blind --first 60000 --tests 600`, or [take the test yourself](https://evidrant.vercel.app/blind-test).
 
-The blind test exposed a weakness. The Skeptic used to accept price moves as small as 0.4% when other months were very steady. We fixed that on separate shops, then measured on shops we had not used.
+**What it could miss:** before the answer is opened, Evidrant states how small a change it could miss in each group. All 25 misses were inside those limits. We corrected how the limits are worked out after the first 300 tests, so only the other 300 are a fresh check of them.
+
+**Before the last improvement**, the same kind of test on 300 other shops found 455 of 487 changes, 28 of 47 of those under 10%, and accepted a wrong cause in 34 tests. We then changed how ordinary ups and downs are judged, practised on separate shops, and measured again on these new ones.
 
 **With AI agents, real data:** one run on the taxi question, saved in [recordings/new-york-taxis.json](recordings/new-york-taxis.json), cost $0.058 and took 55 seconds. It found the congestion fee (+$1,534,748) and the rise in Flex Fare trips (+$9,385,435), and left $457,786 unexplained.
 
@@ -114,8 +116,10 @@ The blind test exposed a weakness. The Skeptic used to accept price moves as sma
 ## Limits
 
 - It cannot find a cause that left no trace in the data.
+- Very small changes look the same as ordinary ups and downs. No method can tell them apart for certain, so each result lists how small a change it could miss.
 - "Backed by evidence" means a cause passed our checks. It is not proof.
 - Learning an outside factor needs at least 56 days of history outside the second period.
+- A Google Sheet must be shared with anyone who has the link, and can be up to 4 MB.
 - On Vercel, a file must be under 4.5 MB after the browser compresses it, and spending counters restart when the server does. So the limit that truly protects your money is OpenAI's own: put the key in its own OpenAI project and switch on **Enforce a hard limit**.
 
 Credits: [CREDITS.md](CREDITS.md)

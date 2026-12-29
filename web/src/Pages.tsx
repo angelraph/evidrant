@@ -64,19 +64,20 @@ export const Accuracy = () => <Indexed title="Accuracy." lead="What we tested, w
       <tr><th scope="row">Wrong causes accepted</th><td>{n(bench.remainder)}</td><td>{n(bench.round_robin)}</td></tr>
       <tr><th scope="row">Wrong causes called proven</th><td>{bench.remainder.false_called_proven}</td><td>{bench.round_robin.false_called_proven}</td></tr>
       <tr><th scope="row">Agent turns used</th><td>{bench.remainder.agent_turns}</td><td>{bench.round_robin.agent_turns}</td></tr></tbody></table></div>
-    <p>In this test, letting the gap choose the next agent gave smaller errors, needed fewer turns and accepted fewer wrong causes.</p></> },
-  { id: "blind", name: "Small changes", body: <><p>We ran the <Link to="/blind-test">blind test</Link> {blind.tests} times on new shops, with up to three random changes hidden in each. The agents found {blind.found} of {blind.hidden}. Small changes are easy to miss, and this table shows how easy.</p>
+    <p>In this test, letting the gap choose the next agent took {Math.round(100 * (1 - bench.remainder.agent_turns / bench.round_robin.agent_turns))}% fewer turns. The amounts came out equally close both ways.</p></> },
+  { id: "blind", name: "Small changes", body: <><p>We ran the <Link to="/blind-test">blind test</Link> {blind.tests} times on new shops, with up to three random changes hidden in each. The agents found {blind.found} of {blind.hidden}. The smaller the change, the more it looks like an ordinary month.</p>
     <Sizes />
     <p>When they found a change, the amount was off by {(100 * blind.amount_error_when_found).toFixed(1)}% on average. They also accepted a wrong cause in {blind.tests_with_a_wrong_cause} of the {blind.tests} tests. {blind.wrong_called_proven === 0 && "None of those was called proven."}</p>
-    <p>This test exposed a weakness: the Skeptic used to accept price moves as small as 0.4% when other months were very steady. We fixed that, then measured on shops we had not used for the fix.</p></> },
+    <p>Before the answer is opened, Evidrant also says how small a change it could miss in each group. {blind.missed_and_not_warned === 0 ? `All ${blind.hidden - blind.found} misses were inside those limits.` : `${blind.missed_and_not_warned} of the ${blind.hidden - blind.found} misses were larger than it said.`} We corrected how these limits are worked out after the first 300 tests, so only the other 300 are a fresh check of them.</p>
+    <p>We ran this test before, on 300 other shops, and it showed where Evidrant was weak. It found 455 of 487 changes, 28 of 47 of those under 10%, and accepted a wrong cause in 34 tests. So we changed how it judges ordinary ups and downs, practised on separate shops, and took the test again on these new ones.</p></> },
   { id: "real", name: "A check on real data", body: <><p>New York added a congestion fee for trips in part of Manhattan in January 2025. Its amount is in the city's own records, so we can check that part of the answer.</p>
     <p>The trips add up to $1,684,862 in fees. The fixed-rule agents credit the fee with $1,544,266. The rest is not missing: there were also more trips, so part of that money is shared with "more trips".</p></> },
   { id: "ai", name: "With OpenAI agents", body: <><p>We ran the OpenAI agents once on each example and saved both runs.</p><ul><li><Link to="/saved/practice-shop">Made-up shop</Link>: found all five hidden causes, with an average error of 2.9% in the amounts, and accepted no wrong cause. We made the Skeptic stricter after this run.</li><li><Link to="/saved/new-york-taxis">New York taxis</Link>: found the congestion fee and the rise in app-booked trips. $457,786 stayed unexplained.</li></ul><p>Two runs do not show how often AI does this well.</p></> },
-  { id: "limits", name: "Where it falls short", body: <ul><li>Made-up data is simpler than a real business, so expect more mistakes on real data.</li><li>It can miss a cause that left no trace in your records.</li><li>"Found where, not why" means just that. More app bookings explain where taxi revenue rose, not why people used the app.</li><li>"Backed by evidence" means a cause passed our checks. It is not absolute proof.</li></ul> },
+  { id: "limits", name: "Where it falls short", body: <ul><li>Made-up data is simpler than a real business, so expect more mistakes on real data.</li><li>It can miss a cause that left no trace in your records.</li><li>Very small changes look the same as ordinary ups and downs. No method can tell them apart for certain, so each result says how small a change could still be hiding.</li><li>"Found where, not why" means just that. More app bookings explain where taxi revenue rose, not why people used the app.</li><li>"Backed by evidence" means a cause passed our checks. It is not absolute proof.</li></ul> },
   { id: "repeat", name: "Check it yourself", body: <p>The test, its settings and every result are in the <Out href={REPO + "/tree/main/bench"}>public code</Out>. The README gives the exact command.</p> },
 ]} />;
 
-export const Guide = () => <Indexed title="Prepare your file." lead="A date and an amount are enough. Categories make the answer better." parts={[
+export const Guide = () => <Indexed title="Prepare your data." lead="A date and an amount are enough. Categories make the answer better." parts={[
   { id: "columns", name: "What to include", body: <><div className="scroll" tabIndex={0} role="region" aria-label="Columns"><table className="data"><thead><tr><th scope="col">Column</th><th scope="col">Needed?</th><th scope="col">What it does</th></tr></thead><tbody>
     <tr><th scope="row">Date</th><td>Yes</td><td>Any common format. We ask you if it could be read two ways.</td></tr>
     <tr><th scope="row">Amount</th><td>Yes</td><td>Plain numbers or money, such as 1250.00 or $1,250.00.</td></tr>
@@ -86,7 +87,8 @@ export const Guide = () => <Indexed title="Prepare your file." lead="A date and 
     <tr><th scope="row">Outside factors</th><td>Up to 5</td><td>Such as rainfall or advertising spend. They can help show why.</td></tr></tbody></table></div>
     <div className="actions"><a className="button quiet" href="/sample.csv" download>Download a sample file</a></div></> },
   { id: "history", name: "How much history", body: <><p>Include more than the two periods you want to compare. Evidrant uses the other days to learn what is normal.</p><p>A year or more works best. With only two periods, it can still split the change, but it can prove much less.</p></> },
-  { id: "save", name: "Save it as CSV", body: <><p>In Excel, choose Save As, then "CSV UTF-8". In Google Sheets, choose File, Download, then "Comma-separated values".</p><p>Put column names in the first row, and give each column its own name. Files can be up to 25 MB, 1,000,000 rows and 60 columns.</p></> },
+  { id: "sheet", name: "Connect a Google Sheet", body: <><p>In Google Sheets, choose Share, then "Anyone with the link" as Viewer. Paste the link into Evidrant. It reads the tab you were looking at, with the latest rows, up to 4 MB.</p><p>Many shop and payment tools can keep a Google Sheet up to date by themselves. Then you only need the link.</p></> },
+  { id: "save", name: "Or save it as CSV", body: <><p>In Excel, choose Save As, then "CSV UTF-8".</p><p>Put column names in the first row, and give each column its own name. Files can be up to 25 MB, 1,000,000 rows and 60 columns.</p></> },
   { id: "private", name: "Leave out personal details", body: <><p>Evidrant does not need names, emails or addresses, so please remove them first.</p><div className="actions"><Link className="button" to="/new">Use my data</Link></div></> },
 ]} />;
 
@@ -94,13 +96,14 @@ const QA: [string, string, [string, ReactNode][]][] = [
   ["start", "Getting started", [
     ["What does Evidrant do?", "It explains why a total changed between two periods. You get a list of causes with amounts, how sure we are of each, and the part nobody can explain."],
     ["Do I need an account?", "No. You can use it straight away."],
-    ["What kind of file do I need?", <>A CSV with a date column and an amount column. The <Link to="/guide">file guide</Link> has the details and a sample.</>],
+    ["What data do I need?", <>A CSV file or a Google Sheet with a date column and an amount column. The <Link to="/guide">file guide</Link> has the details and a sample.</>],
     ["How do I know the demo is not staged?", <>Take the <Link to="/blind-test">blind test</Link>. You hide the changes, and the agents have to find them.</>],
     ["Can I try it without a file?", <>Yes. Pick two months on the <Link to="/#live">first page</Link>, or open an <Link to="/examples">example</Link>.</>]]],
   ["answers", "Understanding answers", [
     ["What does \"backed by evidence\" mean?", "The cause passed our checks against other days or periods, or it is a plain fact such as the calendar. It is strong support, not absolute proof."],
     ["What does \"found where, not why\" mean?", "We are confident the change happened in that group, for example web orders. Your data does not show the reason."],
     ["Why is some of it unexplained?", "Because we do not guess. The rest may come from something your file does not record, or from ordinary ups and downs."],
+    ["How small a change can it see?", "It depends on your data. Busy, steady groups show small changes, and small groups hide them. Each result lists the size below which a change in a group could be missed."],
     ["Can the unexplained part be larger than the change?", "Yes, while agents work or after you reject causes. It happens when real causes pull in opposite directions."],
     ["What happens when I reject a cause?", "The remaining causes are measured again without it, and the unexplained part changes. The total stays the same."]]],
   ["ai", "AI and accuracy", [
@@ -111,7 +114,8 @@ const QA: [string, string, [string, ReactNode][]][] = [
   ["privacy", "Your data", [
     ["Do you keep my file?", "No. It is read to answer your request and then deleted. The answer stays in your browser tab."],
     ["Does OpenAI see my file?", "Never the file or its rows. If you turn AI on, OpenAI receives column and category names, averages and dates. With fixed rules, it receives nothing."],
-    ["Can Evidrant change anything in my systems?", "No. It only reads the file you add."]]],
+    ["Can Evidrant change anything in my systems?", "No. It only reads the file you add or the Google Sheet you link to."],
+    ["What happens with a Google Sheet?", "Our server reads the latest rows and hands them to your browser. We do not store the rows or the link. The sheet must be shared with anyone who has the link, so leave out private details."]]],
 ];
 export function Faq() {
   const [q, setQ] = useState(""), words = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -131,8 +135,9 @@ export const About = () => <Paper title="About Evidrant." lead="Built for teams 
   <h2>Who made it</h2><p>One student built Evidrant in December 2026 for the Zyrelyx Global AI Hackathon. The code is <Out href={REPO}>public</Out>. For questions or problems, <Out href={REPO + "/issues"}>open an issue</Out>.</p>
   <div className="actions"><Link className="button" to="/how-it-works">How it works</Link><Link className="button quiet" to="/credits">Credits</Link></div></Paper>;
 
-export const Privacy = () => <Paper title="Privacy." lead="Your file is read, answered and forgotten.">
+export const Privacy = () => <Paper title="Privacy." lead="Your data is read, answered and forgotten.">
   <h2>Your file</h2><p>Your browser sends the file when you add it, when you confirm the columns and when you start. Each time, our server reads it from a temporary copy and deletes that copy before the request ends. We do not store it.</p>
+  <h2>A Google Sheet</h2><p>If you paste a link, our server asks Google for the rows and passes them to your browser. After that, they are treated like a file. We do not store the rows or the link. Google can see that the sheet was opened.</p>
   <h2>Your answer</h2><p>The answer is kept in your browser tab so you can refresh the page. Close the tab, or press "Clear this investigation", and it is gone.</p>
   <h2>OpenAI</h2><p>Fixed-rule investigations send nothing to OpenAI. If you turn on AI agents, OpenAI receives column names, category names, factor names, averages and dates. It never receives your file or its rows. We ask OpenAI not to store the answers, but it may keep logs for up to 30 days to check for misuse.</p>
   <h2>Visits</h2><p>To stop one visitor using up the site, we count requests for an hour against a scrambled form of the internet address. Our host, Vercel, also keeps ordinary request logs. We use no cookies, adverts or analytics.</p>
