@@ -19,15 +19,16 @@ from typing import Any, Iterator, Literal
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from . import blind, intake, words
+from . import blind, intake, sheet, words
 from .agents.rules import RuleTeam
 from .dataset import Comparison, Period
 from .engine import Engine, fold, report, variants
 from .events import Store
 from .practice import A, B, practice
+from .skeptic import blind_spots
 
 EXAMPLES = ("practice", "taxi")
 log = logging.getLogger("evidrant")
@@ -192,6 +193,12 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
         with _on_disk(file) as p:
             return intake.inspect(p)
 
+    @app.post("/api/sheet")
+    def from_sheet(req: Request, link: str = Form(max_length=2000)):
+        """The latest rows of a shared Google Sheet, handed straight to the browser. Nothing is kept."""
+        limit(req, "up", 60)
+        return Response(sheet.fetch(link), media_type="text/csv")
+
     @app.post("/api/columns")
     def columns(req: Request, file: UploadFile = File(), columns: str = Form()):
         limit(req, "up", 60)
@@ -257,7 +264,7 @@ def create_app(cfg: Settings | None = None, team=None) -> FastAPI:
                     yield line(event={**e, "text": words.sentence(e)})
                 done = store.events("run")
                 rep = report(cmp, done)
-                yield line(report={**rep, "headline": words.headline(rep)}, variants=variants(cmp, done), ms=round(1000 * (time.perf_counter() - t)),
+                yield line(report={**rep, "headline": words.headline(rep), "blind_spots": blind_spots(cmp, fold(done)[0].accepted)}, variants=variants(cmp, done), ms=round(1000 * (time.perf_counter() - t)),
                            **({"blind": blind.score(recipe, rep)} if recipe else {}))
             except Exception:
                 log.exception("run failed")

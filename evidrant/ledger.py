@@ -2,7 +2,8 @@
 
 Order independence, by construction:
   1. Effects are measured from the full set of accepted claims in a fixed canonical order.
-     Two claims about the same lever never share a cell: the more specific one owns it.
+     A more specific claim owns its cells. Activity claims that only cross are fitted together;
+     price claims never share a cell.
   2. Effects are then combined as a cooperative game, and exact Shapley values split any
      interaction between causes. They sum to the combined effect whatever order agents worked in.
   3. Everything is rounded to whole cents so that causes + unexplained == total change.
@@ -49,6 +50,30 @@ def _own(cmp: Comparison, claims: list) -> dict[str, np.ndarray]:
         out[c.key()] = m
         free &= ~m
     return out
+
+
+def _crossing(cmp: Comparison, claims: list[VolumeClaim], base: np.ndarray, seen: np.ndarray) -> dict[str, tuple[np.ndarray, float]]:
+    """Activity factors for groups that may cross, such as Web and North: the cell they share gets both.
+    A more specific claim still owns its cells outright. Fitted until every group's own total is matched."""
+    masks = {}
+    for c in sorted(claims, key=lambda c: c.key()):
+        m = cmp.mask(c.where) & cmp.regular
+        for d in claims:
+            if len(d.where) > len(c.where) and c.where.items() <= d.where.items():
+                m &= ~cmp.mask(d.where)
+        masks[c.key()] = m
+    f = dict.fromkeys(masks, 1.0)
+    for _ in range(200):
+        worst = 0.0
+        for k, m in masks.items():
+            now = base * np.prod([np.where(o, f[j], 1.0) for j, o in masks.items()], axis=0)
+            have = float(now[m].sum())
+            step = float(seen[m].sum()) / have if have > 0 else 1.0
+            f[k] *= step
+            worst = max(worst, abs(step - 1))
+        if worst < 1e-10:
+            break
+    return {k: (m, f[k]) for k, m in masks.items()}
 
 
 def fit_drivers(cmp: Comparison, names: list[str], drop: set[pd.Timestamp]) -> dict[str, float]:
@@ -111,9 +136,7 @@ def measure(cmp: Comparison, claims: list[Claim]) -> dict[str, Effect]:
             out[f"driver:{name}"] = Effect(volume=np.full(ncell, f), measured=f)
             q *= f
     day_b = cmp.obs_b[cmp.dow]
-    for k, m in _own(cmp, by(VolumeClaim)).items():
-        base = float((day_b * q)[m].sum())
-        f = float((day_b * cmp.q_b)[m].sum()) / base if base > 0 else 1.0
+    for k, (m, f) in _crossing(cmp, by(VolumeClaim), day_b * q, day_b * cmp.q_b).items():
         out[k] = Effect(volume=np.where(m, f, 1.0), measured=f)
     step = np.zeros(ncell)
     for c in by(ChargeClaim):
@@ -213,6 +236,15 @@ def settle(cmp: Comparison, claims: list[Claim]) -> Settlement:
         raise ValueError(f"At most {MAX_CLAIMS} causes can be settled at once.")
     if len({c.key() for c in claims}) != len(claims):
         raise ValueError("Two claims describe the same cause.")
+    # The same causes always settle the same way, so work it out once.
+    memo = ("settled", frozenset(c.model_dump_json(exclude={"title", "reason"}) for c in claims))
+    if memo not in cmp.memo:
+        cmp.memo[memo] = _settle(cmp, claims)
+    s = cmp.memo[memo]
+    return Settlement(dict(s.amounts), s.unexplained, s.delta, s.effects, s.gaps, s.gap_cells)
+
+
+def _settle(cmp: Comparison, claims: list[Claim]) -> Settlement:
     effects = measure(cmp, claims)
     phi, total = shapley(cmp, effects)
     amounts = to_cents(phi, round(total)) if phi else {}

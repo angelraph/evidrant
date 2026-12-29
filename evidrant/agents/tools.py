@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ..skeptic import day_scores
+from ..skeptic import activity_luck, day_scores
 from .base import Brief
 
 COLUMN = {"type": "object", "properties": {"column": {"type": "string", "description": "A grouping column from the brief."}},
@@ -53,7 +53,8 @@ def activity_table(b: Brief, column: str) -> list[dict]:
     c = b.cmp
     return [{"value": _clip(v), "per_day_before": round(float(c.n_a[m].sum() / c.obs_a.sum()), 1),
              "per_day_after": round(float(c.n_b[m].sum() / c.obs_b.sum()), 1),
-             "unexplained_here": round(float(g[m].sum()) / 100)} for v, m, g in _groups(b, column)]
+             "unexplained_here": round(float(g[m].sum()) / 100),
+             "chance_it_is_luck": round(activity_luck(c, b.accepted, {column: v})[0], 3)} for v, m, g in _groups(b, column)]
 
 
 def one_sided_groups(b: Brief) -> list[dict]:
@@ -92,7 +93,7 @@ def odd_days(b: Brief) -> list[dict]:
 TOOLS = {
     "price_table": (price_table, "Average amount per item before and after, for each value of one column.", COLUMN),
     "recorded_fee": (recorded_fee, "A fee the records list separately and that is included in the amount, before and after.", NOTHING),
-    "activity_table": (activity_table, "Items per day before and after, for each value of one column.", COLUMN),
+    "activity_table": (activity_table, "Items per day before and after, for each value of one column, and the chance that ordinary ups and downs explain it.", COLUMN),
     "one_sided_groups": (one_sided_groups, "Groups that exist in only one of the two periods.", NOTHING),
     "outside_factors": (outside_factors, "Outside factors with their averages and their link with activity on other days.", NOTHING),
     "coverage": (coverage, "Days with no records at all in each period.", NOTHING),

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from ..claims import (CalendarClaim, ChargeClaim, DriverClaim, EntryExitClaim, EventClaim, MissingDaysClaim, PriceClaim, VolumeClaim)
-from ..skeptic import ODD_DAY
+from ..skeptic import ACTIVITY_LUCK, ODD_DAY, activity_leads
 from . import tools
 from .base import Brief, Finding
 
@@ -62,6 +62,10 @@ class RuleTeam:
     def mix(self, b):
         if b.lever == "entry_exit":
             return [EntryExitClaim(title="New or vanished groups", reason="Some groups exist in only one period.")]
+        # Groups that history says are out of line come first, then the largest gaps.
+        rows = {(d, x["value"]): x for d in b.cmp.ds.dims for x in tools.activity_table(b, d)}
+        first = [(d, rows[d, v]) for p, w in activity_leads(b.cmp, b.accepted) if p <= ACTIVITY_LUCK for d, v in w.items() if (d, v) in rows]
+        spots = first + [s for s in self._spots(b, tools.activity_table) if s not in first]
         out = [VolumeClaim(title=f"{'More' if x['unexplained_here'] > 0 else 'Less'} activity for {x['value']}", reason="Largest unexplained activity gap.", where={d: x["value"]})
-               for d, x in self._spots(b, tools.activity_table)]
+               for d, x in spots]
         return out + [VolumeClaim(title="Activity changed overall", reason="Activity gap spread everywhere.")]

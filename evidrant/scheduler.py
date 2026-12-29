@@ -5,9 +5,10 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .claims import Claim
+from .claims import Claim, filter_key
 from .dataset import Comparison
 from .ledger import MAX_CLAIMS, Settlement
+from .skeptic import ACTIVITY_LUCK, activity_leads
 
 AGENTS = ("calendar", "quality", "price", "demand", "mix")
 WORTH_CHASING = 0.05   # of the total change
@@ -68,6 +69,10 @@ def choose(cmp: Comparison, s: Settlement, st: State, *, max_usd: float) -> Choi
         return Choice(None, scores=flat, stop="budget")
     agent = max(AGENTS, key=lambda a: (ranked[a][0], -AGENTS.index(a)))
     v, lever = ranked[agent]
+    if v / cmp.scale < WORTH_CHASING and "mix" not in st.resting:
+        # Little is left in total, but a rise and a fall can hide each other. Ask whether any group is out of line.
+        if any(p <= ACTIVITY_LUCK for p, w in activity_leads(cmp, st.accepted) if "volume:" + filter_key(w) not in st.refused):
+            return Choice("mix", "volume", round(float(s.gap_cells["volume"].sum())), flat)
     if v / cmp.scale < WORTH_CHASING:
         done = abs(s.unexplained) / cmp.scale < WORTH_CHASING
         return Choice(None, scores=flat, stop="explained" if done else "no_leads")
