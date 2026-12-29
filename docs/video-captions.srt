@@ -1,0 +1,251 @@
+1
+00:00:00,823 --> 00:00:03,816
+Sales moved last month, and everyone has a reason.
+
+2
+00:00:03,816 --> 00:00:04,778
+The weather.
+
+3
+00:00:04,778 --> 00:00:05,686
+The prices.
+
+4
+00:00:05,686 --> 00:00:06,701
+The calendar.
+
+5
+00:00:07,039 --> 00:00:10,851
+But add those reasons up, and they rarely match the real change.
+
+6
+00:00:11,241 --> 00:00:12,402
+This is Evidrant.
+
+7
+00:00:12,402 --> 00:00:14,268
+It finds where every cent went,
+
+8
+00:00:14,268 --> 00:00:16,387
+and tells you what it can't explain.
+
+9
+00:00:18,088 --> 00:00:19,854
+Here's the landing page.
+
+10
+00:00:19,854 --> 00:00:21,973
+That moving ring is real data.
+
+11
+00:00:21,973 --> 00:00:24,975
+Each bar is one day of New York taxi revenue.
+
+12
+00:00:25,439 --> 00:00:29,264
+Scroll down, and the agents start working, live.
+
+13
+00:00:29,264 --> 00:00:34,364
+The question is, why did taxi revenue rise $9.5 million in a year?
+
+14
+00:00:34,808 --> 00:00:36,354
+Watch the big number.
+
+15
+00:00:36,354 --> 00:00:39,047
+That's the part nobody has explained yet.
+
+16
+00:00:39,047 --> 00:00:42,371
+It decides which agent works next, and when to stop.
+
+17
+00:00:42,798 --> 00:00:45,414
+And every idea has to get past the Skeptic,
+
+18
+00:00:45,414 --> 00:00:47,657
+which tests it against other months.
+
+19
+00:00:49,327 --> 00:00:51,197
+Now, any demo can be staged.
+
+20
+00:00:51,197 --> 00:00:54,495
+So we built the blind test, where you hold the answer.
+
+21
+00:00:54,915 --> 00:00:58,210
+I'll hide two changes in a brand new shop.
+
+22
+00:00:58,210 --> 00:01:02,399
+Web prices go up 15%, and the shop closes for two days.
+
+23
+00:01:04,822 --> 00:01:07,773
+My secret is sealed with a digital fingerprint
+
+24
+00:01:07,773 --> 00:01:09,475
+before the agents start.
+
+25
+00:01:09,475 --> 00:01:11,575
+All they get is the sales rows.
+
+26
+00:01:11,997 --> 00:01:15,525
+They don't know what I hid, or how many changes there are.
+
+27
+00:01:15,525 --> 00:01:19,384
+These are our free, fixed-rule agents, running live on the site.
+
+28
+00:01:20,308 --> 00:01:20,845
+Okay.
+
+29
+00:01:20,845 --> 00:01:22,310
+Let's open the envelope.
+
+30
+00:01:23,062 --> 00:01:23,971
+Both found.
+
+31
+00:01:23,971 --> 00:01:27,393
+You can compare the true effect with what the agents said,
+
+32
+00:01:27,393 --> 00:01:30,708
+and your browser checks that the seal was never changed.
+
+33
+00:01:31,123 --> 00:01:33,336
+You can even download the same rows,
+
+34
+00:01:33,336 --> 00:01:35,286
+and try them in any other tool.
+
+35
+00:01:38,992 --> 00:01:40,370
+So how does it work?
+
+36
+00:01:40,370 --> 00:01:42,756
+The agents never write a dollar amount.
+
+37
+00:01:42,756 --> 00:01:45,460
+They make a claim, the Skeptic challenges it,
+
+38
+00:01:45,460 --> 00:01:47,581
+and plain code does the measuring.
+
+39
+00:01:48,000 --> 00:01:51,073
+When causes overlap, the credit is shared fairly,
+
+40
+00:01:51,073 --> 00:01:53,085
+so nothing gets counted twice.
+
+41
+00:01:56,875 --> 00:02:01,653
+Under Examples, you can replay a real OpenAI run on the taxi data.
+
+42
+00:02:06,653 --> 00:02:07,967
+Here's the answer.
+
+43
+00:02:07,967 --> 00:02:11,363
+Every cause has an amount, and the total always adds up.
+
+44
+00:02:11,778 --> 00:02:16,030
+It found the new congestion fee, worth about $1.5 million,
+
+45
+00:02:16,030 --> 00:02:18,156
+and it shows how it knows.
+
+46
+00:02:18,593 --> 00:02:19,812
+It's honest, too.
+
+47
+00:02:19,812 --> 00:02:22,672
+App trips went up, but the data doesn't say why,
+
+48
+00:02:22,672 --> 00:02:24,261
+so it says exactly that.
+
+49
+00:02:24,677 --> 00:02:27,030
+If you don't agree with a cause, reject it.
+
+50
+00:02:27,030 --> 00:02:28,806
+Everything is worked out again.
+
+51
+00:02:33,215 --> 00:02:38,478
+We publish our own test results, including the bad ones.
+
+52
+00:02:38,478 --> 00:02:40,601
+In 300 blind tests,
+
+53
+00:02:40,601 --> 00:02:45,694
+the fixed-rule agents found 455 of 487 hidden changes.
+
+54
+00:02:46,113 --> 00:02:49,458
+Small changes are still easy to miss, and we say so.
+
+55
+00:02:53,935 --> 00:02:55,856
+Ready to try your own numbers?
+
+56
+00:02:55,856 --> 00:02:57,083
+Add a sales file.
+
+57
+00:02:57,083 --> 00:03:00,070
+Evidrant suggests the columns, and you check them.
+
+58
+00:03:02,435 --> 00:03:04,744
+Pick two periods, and press the button.
+
+59
+00:03:04,744 --> 00:03:07,464
+No account needed, and we don't keep your file.
+
+60
+00:03:11,812 --> 00:03:12,644
+Evidrant.
+
+61
+00:03:12,644 --> 00:03:16,526
+Every cent accounted for, including the part nobody can explain.
+
+62
+00:03:16,861 --> 00:03:17,422
+Go on.
+
+63
+00:03:17,422 --> 00:03:19,524
+Hide something, and see if it finds it.
