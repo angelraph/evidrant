@@ -8,45 +8,45 @@
 
 ## Inspiration
 
-Every month someone in a business gets asked "why did sales change?" and has a few hours to come up with something. Usually several things happened at once. Prices went up, it rained a lot, one day the shop was shut. So the answers overlap, some of it gets counted twice, and the part nobody understands quietly disappears from the slide.
+If you've ever been asked "why did sales change?", you know how it goes. You have a few hours, everyone has a theory, and the theories overlap. Prices went up, but it also rained all month, and the shop was closed for a day. Add everything up and it doesn't match the real number. So people round it off and move on.
 
-I wanted the opposite: an answer that adds up to the cent, and that says "we don't know" out loud when it doesn't know.
+That bothered me. I wanted something that gives an answer that really adds up, and just says "I don't know" about the rest.
 
 ## What it does
 
-You give Evidrant two periods, from the examples or your own CSV. Five agents look for causes. A sixth, the Skeptic, tries to knock each cause down. Then plain code works out what every surviving cause is worth.
+You pick two periods, from the examples or your own CSV file. Five AI agents go looking for reasons. A sixth one, the Skeptic, tries to prove them wrong. Whatever survives gets measured by normal code, not by AI.
 
-The causes plus the unexplained part always equal the total change. You can reject any cause you disagree with and the rest is worked out again.
+You end up with a list of causes, an amount for each, and the part it couldn't explain. Together they always equal the total change. If you think a cause is wrong, reject it and everything is worked out again.
 
-**The part I'd love you to try is the blind test.** Most AI demos are chosen by the people who built them, so I made one where you hold the answer. Hide a price rise, a drop in orders or a few closed days in a brand new shop. Your secret is sealed before the agents start, they investigate without it, and then you open the envelope. You can even download the same rows and hand them to another tool.
+**If you only try one thing, please try the blind test.** When I watch AI demos I always wonder if the example was picked because it works. So here you pick it. You hide something in a brand new shop, like a price rise or two closed days. Your secret gets sealed, the agents go to work without seeing it, and then you open the envelope and see if they got it. You can also download the same data and try it in another tool.
 
 ## How I built it
 
-The unexplained amount is the boss. After every step it scores each agent by how much of the gap that agent could still close, and the highest score works next. When nobody has a good lead, it stops. I wrote this loop instead of using an agent framework, because it is the idea I wanted to test.
+The main idea is that the unexplained part runs the show. After each step, Evidrant works out which agent could explain the most of what's left, and that agent goes next. When nobody has a good lead, it stops. I didn't use an agent framework, because this loop was the thing I wanted to try.
 
-Agents can't state an amount. They fill in a small typed form such as "average price rose for Web orders", and code does the measuring with Shapley values, so overlapping causes are never counted twice.
+The agents are never allowed to write a dollar amount. They fill in a small form, like "average price went up for Web orders", and code does the maths. When two causes overlap, the credit is split fairly using Shapley values, so nothing is counted twice.
 
-It runs on Python, FastAPI, DuckDB, React and OpenAI models. If the AI is slow, rate limited or out of budget, fixed-rule versions of the same agents take over and the log says so. If the connection drops, your browser sends back the steps it has and the run carries on. A blind test starts again with a new shop instead. Your file isn't kept.
+It's built with Python, FastAPI, DuckDB, React and OpenAI models. If OpenAI is slow or the budget runs out, simpler rule-based versions of the agents take over, and the log tells you. If your connection drops halfway, it carries on from the last step. Your file is deleted after it's read.
 
 ## Challenges I ran into
 
-The Skeptic was wrong in both directions. It first threw out New York's new congestion fee, which is real, because other taxi prices were falling at the same time. Then it was too kind: search enough groups and something always looks unusual.
+The Skeptic gave me the most trouble. At first it was too strict. It threw out New York's new congestion fee, which is completely real, because other taxi prices were falling at the same time. Then I loosened it and it started believing things it shouldn't.
 
-The blind test caught another one days before the deadline. When a shop's prices were very steady, the Skeptic accepted a 0.4% wobble as a cause. I fixed it using one set of shops and measured it on 300 different ones.
+The blind test also caught a mistake a few days before the deadline. In a shop with very steady prices, the Skeptic was accepting a 0.4% price change as a real cause. I fixed that, then tested on 300 new shops to be sure.
 
 ## Accomplishments that I'm proud of
 
-I ran the blind test 300 times on shops the agents had never seen, using the fixed-rule agents. They found 455 of 487 hidden changes, and the amounts were off by 5.7% on average. In 34 tests they accepted a wrong cause, but never once called it proven. Changes under 10% are still easy to miss: 28 of 47 were found. All of it is on the accuracy page, bad parts included.
+I ran the blind test 300 times with the free rule-based agents, always on shops they hadn't seen. They found 455 of 487 hidden changes, and the amounts were off by 5.7% on average. They also got things wrong: in 34 of the tests they accepted a cause that wasn't real, though they never called one of those proven. Small changes are the hard part. Under 10%, they found 28 of 47. I put all of this on the accuracy page, including the bad parts.
 
-The OpenAI agents passed a live blind test on the public site too. They found both hidden changes in 33 seconds for $0.0024. On real data, they explained a $9.5 million rise in New York yellow taxi revenue from 6.3 million trips, including the congestion fee that started that month, for $0.058. Those are single runs, so I don't claim them as averages.
+I also ran one blind test on the live site with the OpenAI agents. They found both changes I hid in 33 seconds, and it cost $0.0024. And on real data, 6.3 million New York taxi trips, they explained a $9.5 million rise in revenue and spotted the congestion fee that started that month. That run cost $0.058. Those are single runs, so please don't read them as averages.
 
 ## What I learned
 
-Adding up isn't the same as being right. You can match a total perfectly and still blame the wrong thing. That's why I ended up spending more time on ways to prove it wrong than on the agents.
+An answer can add up perfectly and still be wrong. I didn't really get that until I started hiding causes and checking. In the end I spent more time trying to catch Evidrant out than building the agents.
 
 ## What's next for Evidrant
 
-Connecting to live sales data so nobody has to export a CSV, getting better at small changes, and letting a business run the blind test on a copy of its own numbers before deciding to trust it.
+I'd like to connect it to live sales data so nobody has to export a file. I also want it to get better at small changes. And I'd love for a business to run the blind test on a copy of its own numbers before deciding whether to trust it.
 ## Built with
 
 python, fastapi, duckdb, pandas, numpy, pydantic, openai, react, typescript, vite, vercel
