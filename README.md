@@ -47,7 +47,7 @@ These are the free fixed-rule agents, not AI. The OpenAI agents have four saved 
 The **unexplained remainder** runs the system. It decides which agent works next and when to stop. No agent can declare success.
 
 ```mermaid
-flowchart LR
+flowchart TB
     D["Two periods<br/>of sales"] --> R{{"Unexplained<br/>remainder"}}
     R -->|"who could explain<br/>the most?"| S["Scheduler"]
     S --> A["One specialist agent<br/>Calendar, Price, Demand,<br/>Mix or Data Quality"]

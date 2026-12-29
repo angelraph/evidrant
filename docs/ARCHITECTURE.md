@@ -43,6 +43,9 @@ flowchart TB
     class API,IN,SCH,LED,LOG,FR,UI,T code
     class AG,SK ai
     class GS,OA out
+    style B fill:none,stroke:#7a8b9a
+    style V fill:none,stroke:#7a8b9a
+    style E fill:none,stroke:#7a8b9a
 ```
 
 Blue boxes can use AI. Yellow boxes are outside services. Everything else is plain code.
